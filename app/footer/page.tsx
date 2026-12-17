@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowLeft, ShieldCheck, Satellite, Coins, Layers, FileCheck2 } from "lucide-react"
+import { ArrowLeft, ShieldCheck, Satellite, Coins, Layers, FileCheck2, Linkedin, ArrowUpRight } from "lucide-react"
 import { SiteFooter } from "@/components/site-footer"
 
 const pillars = [
@@ -75,15 +75,25 @@ export default function FooterPage() {
               </p>
             </div>
 
-            <div className="shrink-0 rounded-xl border border-slate-200 bg-[#FAF8F4] px-6 py-5 space-y-1.5">
+            <a
+              href="https://www.linkedin.com/in/rudra-prasad-barada/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Rudra Prasad Barada LinkedIn Profile"
+              className="shrink-0 rounded-xl border border-slate-200 bg-[#FAF8F4] px-6 py-5 space-y-1.5 hover:border-primary/40 hover:bg-white transition-colors block"
+            >
               <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
                 Platform Design &amp; Architecture
               </p>
-              <p className="text-lg font-bold text-primary">Designed by Rudra Prasad Barada</p>
+              <div className="flex items-center gap-2 text-lg font-bold text-primary">
+                <Linkedin className="w-4 h-4 text-[#0A66C2] shrink-0" />
+                <span>Designed by Rudra Prasad Barada</span>
+                <ArrowUpRight className="w-4 h-4 text-muted-foreground shrink-0" />
+              </div>
               <p className="text-xs font-mono text-muted-foreground">
-                Coastal Institutional Ledger &middot; Next.js 16 &middot; Solidity ^0.8.20
+                linkedin.com/in/rudra-prasad-barada &middot; Next.js 16 &middot; Solidity ^0.8.20
               </p>
-            </div>
+            </a>
           </div>
         </section>
 

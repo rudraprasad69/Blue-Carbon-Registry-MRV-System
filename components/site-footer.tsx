@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ShieldCheck, Waves, Globe2, ArrowUpRight, Layers, Cpu } from "lucide-react"
+import { ShieldCheck, Waves, Globe2, ArrowUpRight, Layers, Cpu, Linkedin } from "lucide-react"
 
 interface SiteFooterProps {
   variant?: "light" | "dark"
@@ -168,18 +168,24 @@ export function SiteFooter({ variant = "light" }: SiteFooterProps) {
             <span>65% Project Owner / 25% Community / 10% Conservation Fund</span>
           </div>
 
-          <div
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border font-medium ${
+          <a
+            href="https://www.linkedin.com/in/rudra-prasad-barada/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Rudra Prasad Barada LinkedIn Profile"
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border font-medium transition-colors ${
               isDark
-                ? "bg-slate-900 border-slate-700 text-slate-200"
-                : "bg-white border-slate-200/90 text-primary shadow-2xs"
+                ? "bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 hover:border-emerald-500/50"
+                : "bg-white border-slate-200/90 text-primary shadow-2xs hover:bg-slate-50 hover:border-primary/40"
             }`}
           >
+            <Linkedin className={`w-3.5 h-3.5 ${isDark ? "text-emerald-400" : "text-[#0A66C2]"}`} />
             <span className={isDark ? "text-slate-400" : "text-muted-foreground"}>Designed by</span>
-            <span className={`font-semibold ${isDark ? "text-emerald-300" : "text-primary"}`}>
+            <span className={`font-semibold underline-offset-2 hover:underline ${isDark ? "text-emerald-300" : "text-primary"}`}>
               Rudra Prasad Barada
             </span>
-          </div>
+            <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+          </a>
         </div>
       </div>
     </footer>
