@@ -84,36 +84,36 @@ export function WalletConnection({ onConnect, onBack }: WalletConnectionProps) {
   }
 
   return (
-    <Card className="border-accent/20 bg-gradient-to-br from-accent/5 to-primary/5">
-      <CardContent className="p-8">
-        <div className="flex items-start justify-between mb-6">
+    <Card className="border-slate-200/90 bg-white/90 shadow-2xs">
+      <CardContent className="p-5 sm:p-6">
+        <div className="flex items-start justify-between mb-4">
           <div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">Connect Your Wallet</h2>
-            <p className="text-muted-foreground">
+            <h2 className="text-xl font-bold text-foreground mb-1">Connect Your Wallet</h2>
+            <p className="text-sm text-muted-foreground">
               Connect your wallet to start trading verified blue carbon credits on the blockchain
             </p>
           </div>
-          <div className="p-3 rounded-lg bg-accent/20">
-            <Wallet className="w-6 h-6 text-accent" />
+          <div className="p-2.5 rounded-lg bg-accent/12 border border-accent/20">
+            <Wallet className="w-5 h-5 text-accent" />
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {walletOptions.map((wallet) => (
             <Button
               key={wallet.id}
               onClick={() => handleConnect(wallet.id)}
               disabled={isConnecting}
               variant="outline"
-              className="h-24 flex flex-col items-center justify-center gap-2 hover:border-accent hover:bg-accent/5"
+              className="h-20 flex flex-col items-center justify-center gap-1.5 bg-white text-foreground border-slate-200 hover:border-accent/60 hover:bg-slate-50 hover:text-foreground"
             >
               <span className="text-2xl">{wallet.icon}</span>
-              <span className="text-sm font-medium">{wallet.name}</span>
+              <span className="text-sm font-medium text-foreground">{wallet.name}</span>
             </Button>
           ))}
         </div>
 
-        <div className="mt-6 p-4 rounded-lg bg-muted/50 border border-border">
+        <div className="mt-4 px-3.5 py-2.5 rounded-lg bg-slate-50/90 border border-slate-200/80">
           <p className="text-xs text-muted-foreground">
             By connecting, you agree to our Terms of Service. Your wallet will be used to sign transactions and manage
             your carbon credit portfolio.

@@ -134,14 +134,14 @@ export function Sidebar({
       )}
       <aside className="fixed left-0 top-0 h-screen w-64 border-r border-slate-200/80 bg-[#FBF9F5]/95 backdrop-blur-md shadow-[1px_0_12px_rgba(11,25,44,0.03)] flex flex-col z-40">
         {/* Header with Logo */}
-        <div className="p-6 border-b border-slate-200/70 flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
+        <div className="px-4 py-3.5 border-b border-slate-200/70 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3">
             <div className="shrink-0 rounded-lg overflow-hidden border border-slate-200/80 bg-white p-0.5 shadow-2xs">
-              <img src="/logo.jpg" alt="BlueCarbon Logo" className="h-10 w-10 object-contain rounded-md" />
+              <img src="/logo.jpg" alt="BlueCarbon Logo" className="h-9 w-9 object-contain rounded-md" />
             </div>
             <div>
               <h1 className="font-bold text-base tracking-tight text-primary leading-tight">BlueCarbon</h1>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">MRV Registry</p>
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">MRV Registry</p>
             </div>
           </div>
           {isMobile && onCloseMobile && (
@@ -155,11 +155,11 @@ export function Sidebar({
           )}
         </div>
 
-        <div className="px-4 py-4 border-b border-slate-200/70">
+        <div className="px-3.5 py-3 border-b border-slate-200/70 shrink-0">
           <AccountTypeSelector userRole={userRole} setUserRole={handleRoleSelect} />
         </div>
 
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+        <nav className="flex-1 p-3 pb-14 space-y-1 overflow-y-auto">
           {menuItems.map((item) => {
             const Icon = item.icon
             const isActive = activeTab === item.id
@@ -167,15 +167,15 @@ export function Sidebar({
               <button
                 key={item.id}
                 onClick={() => handleTabSelect(item.id)}
-                className={`w-full text-left p-3 rounded-lg transition-colors duration-150 ${
+                className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors duration-150 ${
                   isActive ? "bg-primary text-primary-foreground shadow-xs" : "text-foreground hover:bg-slate-200/55"
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <Icon className="w-5 h-5 shrink-0" />
-                  <div>
-                    <p className="font-semibold text-sm">{item.label}</p>
-                    <p className={`text-xs ${isActive ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                <div className="flex items-center gap-2.5">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm leading-tight">{item.label}</p>
+                    <p className={`text-[11px] truncate ${isActive ? "text-primary-foreground/75" : "text-muted-foreground"}`}>
                       {item.description}
                     </p>
                   </div>

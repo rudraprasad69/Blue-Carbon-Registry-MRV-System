@@ -85,14 +85,14 @@ export function Dashboard() {
         />
 
         {/* Refresh Indicator */}
-        <div className="px-8 pt-4 pb-2 bg-background/95 border-b border-border">
+        <div className="px-6 pt-2.5 pb-2 bg-background/90 border-b border-border">
           <RefreshIndicator lastRefresh={lastRefresh} isRefreshing={isRefreshing} onRefresh={manualRefresh} />
         </div>
 
         {/* Content Area */}
-        <main className="p-8 animate-fade-in">
+        <main className="p-6 max-w-7xl mx-auto">
           {!walletConnected && userRole === "buyer" && (
-            <div className="mb-8">
+            <div className="mb-6">
               <WalletConnection
                 onConnect={(address) => {
                   setWalletConnected(true)
