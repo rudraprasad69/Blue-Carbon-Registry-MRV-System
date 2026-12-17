@@ -1,11 +1,15 @@
 // app/dashboard/satellite-imagery/page.tsx
 
 import SatelliteImageryViewer from '@/components/satellite-imagery-viewer';
+import { BackToHomeButton } from '@/components/back-to-home-button';
 
 const SatelliteImageryPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-900 to-slate-900 text-slate-100"><div className="container mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Advanced Monitoring: Satellite Imagery</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h1 className="text-2xl font-bold">Advanced Monitoring: Satellite Imagery</h1>
+        <BackToHomeButton />
+      </div>
       <SatelliteImageryViewer />
     </div>
     </div>

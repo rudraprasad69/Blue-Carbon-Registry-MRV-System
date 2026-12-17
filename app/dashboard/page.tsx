@@ -7,6 +7,7 @@ import { HistoricalTrendsViewer } from '@/components/historical-trends-viewer'
 import { AdvancedReportBuilder } from '@/components/advanced-report-builder'
 import { AdminDashboard } from '@/components/admin-dashboard'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { BackToHomeButton } from '@/components/back-to-home-button'
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState('market')
@@ -14,9 +15,12 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-900 to-slate-900 p-6 space-y-6">
       {/* Header */}
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-bold text-white mb-2">Carbon Analytics Dashboard</h1>
-        <p className="text-green-300">Real-time market data, project analysis, and performance tracking</p>
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold text-white mb-2">Carbon Analytics Dashboard</h1>
+          <p className="text-green-300">Real-time market data, project analysis, and performance tracking</p>
+        </div>
+        <BackToHomeButton />
       </div>
 
       {/* What's New Section */}

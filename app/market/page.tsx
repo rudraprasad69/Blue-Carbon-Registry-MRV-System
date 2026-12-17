@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { MarketAnalyticsDashboard } from '@/components/market-analytics-dashboard'
 import { LivePriceTicker } from '@/components/live-price-ticker'
 import { Button } from '@/components/ui/button'
+import { BackToHomeButton } from '@/components/back-to-home-button'
 
 interface OrderForm {
   projectId: string
@@ -51,9 +52,12 @@ export default function MarketPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-900 to-slate-900 p-6 space-y-6">
       {/* Header */}
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-bold text-white mb-2">Carbon Credit Market</h1>
-        <p className="text-green-300">Buy and sell verified carbon credits in real-time</p>
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold text-white mb-2">Carbon Credit Market</h1>
+          <p className="text-green-300">Buy and sell verified carbon credits in real-time</p>
+        </div>
+        <BackToHomeButton />
       </div>
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">

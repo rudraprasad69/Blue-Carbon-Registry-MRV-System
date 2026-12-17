@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import AdvancedMonitoringDashboard from '@/components/advanced-monitoring-dashboard'
+import { BackToHomeButton } from '@/components/back-to-home-button'
 import { useRealtimeStream } from '@/hooks/useRealtimeStream'
 import {
   BarChart,
@@ -102,7 +103,8 @@ export default function MonitoringPage() {
               Real-time satellite, drone, and IoT sensor data integration
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <BackToHomeButton />
             <Button
               variant="outline"
               onClick={handleExportReport}
