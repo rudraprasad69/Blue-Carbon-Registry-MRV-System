@@ -66,34 +66,24 @@ export function AccountTypeSelector({ userRole, setUserRole }: AccountTypeSelect
               key={type.id}
               onClick={() => setUserRole(type.id)}
               className={cn(
-                "group relative overflow-hidden rounded-xl border-2 transition-all duration-300 ease-out",
-                "px-4 py-3 text-left",
-                "hover:shadow-md",
+                "group relative overflow-hidden rounded-xl border transition-colors duration-150",
+                "px-3.5 py-2.5 text-left",
                 isActive
-                  ? "border-primary bg-linear-to-r from-primary/15 to-primary/5 shadow-lg"
-                  : "border-border bg-card/50 hover:border-primary/40 hover:bg-card/70",
+                  ? "border-primary/80 bg-primary/[0.06] shadow-2xs"
+                  : "border-slate-200/90 bg-white/80 hover:border-slate-300 hover:bg-white",
               )}
             >
-              {/* Background gradient effect */}
-              <div
-                className={cn(
-                  "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300",
-                  `bg-linear-to-r ${type.color}`,
-                )}
-                style={{ opacity: isActive ? 0.03 : 0 }}
-              />
-
               <div className="relative z-10 flex items-center gap-3">
                 {/* Icon container */}
                 <div
                   className={cn(
-                    `shrink-0 p-2.5 rounded-lg transition-all`,
+                    "shrink-0 p-2 rounded-lg transition-colors",
                     isActive
-                      ? "bg-primary/20 text-primary"
-                      : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary",
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-slate-100 text-slate-600 group-hover:bg-slate-200/70 group-hover:text-primary",
                   )}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-4 h-4" />
                 </div>
 
                 {/* Text content container */}
@@ -106,14 +96,14 @@ export function AccountTypeSelector({ userRole, setUserRole }: AccountTypeSelect
                   >
                     {type.label}
                   </h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 group-hover:text-foreground/75 transition-colors truncate">
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
                     {type.description}
                   </p>
                 </div>
 
                 {isActive && (
-                  <div className="shrink-0 p-1 bg-primary/20 rounded-full">
-                    <Check className="w-4 h-4 text-primary" />
+                  <div className="shrink-0 p-1 bg-secondary/15 rounded-full border border-secondary/30">
+                    <Check className="w-3.5 h-3.5 text-secondary" />
                   </div>
                 )}
               </div>

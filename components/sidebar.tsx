@@ -132,16 +132,16 @@ export function Sidebar({
           aria-hidden="true"
         />
       )}
-      <aside className="fixed left-0 top-0 h-screen w-64 border-r border-white/40 bg-white/95 md:bg-white/40 backdrop-blur-2xl shadow-[4px_0_24px_rgba(0,0,0,0.02)] flex flex-col z-40">
+      <aside className="fixed left-0 top-0 h-screen w-64 border-r border-slate-200/80 bg-[#FBF9F5]/95 backdrop-blur-md shadow-[1px_0_12px_rgba(11,25,44,0.03)] flex flex-col z-40">
         {/* Header with Logo */}
-        <div className="p-6 border-b border-white/20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="shrink-0">
-              <img src="/logo.jpg" alt="BlueCarbon Logo" className="h-12 w-12 object-contain" />
+        <div className="p-6 border-b border-slate-200/70 flex items-center justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="shrink-0 rounded-lg overflow-hidden border border-slate-200/80 bg-white p-0.5 shadow-2xs">
+              <img src="/logo.jpg" alt="BlueCarbon Logo" className="h-10 w-10 object-contain rounded-md" />
             </div>
             <div>
-              <h1 className="font-bold text-lg text-foreground">BlueCarbon</h1>
-              <p className="text-xs text-muted-foreground">Registry</p>
+              <h1 className="font-bold text-base tracking-tight text-primary leading-tight">BlueCarbon</h1>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">MRV Registry</p>
             </div>
           </div>
           {isMobile && onCloseMobile && (
@@ -155,7 +155,7 @@ export function Sidebar({
           )}
         </div>
 
-        <div className="px-4 py-4 border-b border-white/20">
+        <div className="px-4 py-4 border-b border-slate-200/70">
           <AccountTypeSelector userRole={userRole} setUserRole={handleRoleSelect} />
         </div>
 
@@ -167,8 +167,8 @@ export function Sidebar({
               <button
                 key={item.id}
                 onClick={() => handleTabSelect(item.id)}
-                className={`w-full text-left p-3.5 rounded-lg transition-all duration-300 active:scale-[0.98] ${
-                  isActive ? "bg-primary text-primary-foreground shadow-md" : "text-foreground hover:bg-muted hover:shadow-sm"
+                className={`w-full text-left p-3 rounded-lg transition-colors duration-150 ${
+                  isActive ? "bg-primary text-primary-foreground shadow-xs" : "text-foreground hover:bg-slate-200/55"
                 }`}
               >
                 <div className="flex items-center gap-3">

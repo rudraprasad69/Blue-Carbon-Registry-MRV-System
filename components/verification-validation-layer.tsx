@@ -123,7 +123,7 @@ export function VerificationValidationLayer() {
         <Card className="border-border hover:border-green-500/50 transition-colors group">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 group-hover:scale-110 transition-transform" />
+              <CheckCircle className="w-4 h-4 text-green-600" />
               Verified
             </CardTitle>
           </CardHeader>
@@ -136,7 +136,7 @@ export function VerificationValidationLayer() {
         <Card className="border-border hover:border-blue-500/50 transition-colors group">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Zap className="w-4 h-4 text-blue-600 group-hover:scale-110 transition-transform" />
+              <Zap className="w-4 h-4 text-blue-600" />
               Validating
             </CardTitle>
           </CardHeader>
@@ -149,7 +149,7 @@ export function VerificationValidationLayer() {
         <Card className="border-border hover:border-yellow-500/50 transition-colors group">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Clock className="w-4 h-4 text-yellow-600 group-hover:scale-110 transition-transform" />
+              <Clock className="w-4 h-4 text-yellow-600" />
               Pending
             </CardTitle>
           </CardHeader>
@@ -162,7 +162,7 @@ export function VerificationValidationLayer() {
         <Card className="border-border hover:border-red-500/50 transition-colors group">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600 group-hover:scale-110 transition-transform" />
+              <AlertCircle className="w-4 h-4 text-red-600" />
               Failed
             </CardTitle>
           </CardHeader>

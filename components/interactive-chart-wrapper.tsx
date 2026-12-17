@@ -37,7 +37,7 @@ export function InteractiveChartWrapper({
 
   return (
     <Card
-      className="border-border hover-lift hover-glow group transition-all duration-300"
+      className="border-border hover:border-accent/45 group transition-colors duration-150"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -47,19 +47,15 @@ export function InteractiveChartWrapper({
             <CardTitle className="text-base group-hover:text-accent transition-colors">{title}</CardTitle>
             {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
           </div>
-          {isHovered && <Info className="w-4 h-4 text-muted-foreground animate-scale-pop" />}
+          {isHovered && <Info className="w-4 h-4 text-muted-foreground" />}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className={`transition-opacity duration-300 ${isHovered ? "opacity-100" : "opacity-90"}`}>{children}</div>
+        <div>{children}</div>
 
         {/* Micro stats display */}
         {stats && stats.length > 0 && (
-          <div
-            className={`grid gap-3 pt-3 border-t border-border grid-cols-${stats.length} transition-all duration-300 ${
-              isHovered ? "opacity-100 translate-y-0" : "opacity-75 translate-y-1"
-            }`}
-          >
+          <div className={`grid gap-3 pt-3 border-t border-border grid-cols-${stats.length}`}>
             {stats.map((stat, idx) => (
               <div key={idx} className="text-center">
                 <p className="text-xs text-muted-foreground mb-1">{stat.label}</p>

@@ -122,7 +122,7 @@ export function ChatWidget() {
               placeholder="Ask a question..."
             />
             <button
-              className="bg-primary text-primary-foreground font-medium px-5 rounded-full hover:bg-primary/90 transition-all active:scale-95"
+              className="bg-primary text-primary-foreground font-medium px-5 rounded-full hover:bg-primary/90 transition-colors"
               onClick={handleSend}
             >
               Send
@@ -131,7 +131,7 @@ export function ChatWidget() {
         </div>
       )}
       <button
-        className="w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.15)] flex items-center justify-center transition-all duration-300 hover:scale-[1.05] hover:animate-pulse-glow hover:bg-slate-800"
+        className="w-13 h-13 bg-primary text-primary-foreground rounded-full shadow-[0_6px_20px_rgba(11,25,44,0.18)] border border-white/15 flex items-center justify-center transition-colors duration-150 hover:bg-slate-800"
         onClick={() => setOpen((o) => !o)}
         aria-label="Open chat"
       >

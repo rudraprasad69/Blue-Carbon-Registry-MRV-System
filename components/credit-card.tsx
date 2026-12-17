@@ -42,7 +42,7 @@ export function CreditCard({ credit }: CreditCardProps) {
 
   return (
     <>
-      <Card className="overflow-hidden border-border hover:shadow-lg hover:border-accent/50 transition-all duration-300 cursor-pointer hover:-translate-y-1">
+      <Card className="overflow-hidden border-slate-200/90 bg-white hover:border-accent/55 hover:shadow-md transition-all duration-150 cursor-pointer">
         {/* Image */}
         <div className="h-48 bg-gradient-marine relative overflow-hidden">
           <div className="absolute inset-0 flex items-center justify-center text-6xl opacity-20">🌊</div>
