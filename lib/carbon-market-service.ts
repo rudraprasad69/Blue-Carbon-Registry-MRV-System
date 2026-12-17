@@ -369,19 +369,26 @@ class CarbonMarketService {
    * Get market metrics
    */
   getMarketMetrics(): MarketMetrics {
-    const prices = this.getPriceHistory(1)
+    const recentPrices = this.getPriceHistory(1)
+    const fallbackPrices = recentPrices.length > 0 ? recentPrices : this.getPriceHistory(7)
+    const prices = fallbackPrices.length > 0 ? fallbackPrices : [this.getCurrentPrice()]
     const txns = this.getTransactions()
 
     const buyVolume = txns.filter((t) => t.type === 'buy').reduce((sum, t) => sum + t.creditsAmount, 0)
     const sellVolume = txns.filter((t) => t.type === 'sell').reduce((sum, t) => sum + t.creditsAmount, 0)
     const totalValue = txns.reduce((sum, t) => sum + t.totalValue, 0)
 
-    const pricesUSD = prices.map((p) => p.priceUSD)
-    const priceHigh = Math.max(...pricesUSD)
-    const priceLow = Math.min(...pricesUSD)
+    const pricesUSD = prices.map((p) => p.priceUSD).filter((v) => Number.isFinite(v))
+    const fallbackUSD = this.currentMarketPrice || 25.5
+    const priceHigh = pricesUSD.length > 0 ? Math.max(...pricesUSD) : fallbackUSD
+    const priceLow = pricesUSD.length > 0 ? Math.min(...pricesUSD) : fallbackUSD
 
-    const volatilityData = prices.map((p) => p.volatility)
-    const avgVolatility = volatilityData.reduce((a, b) => a + b, 0) / volatilityData.length
+    const volatilityData = prices.map((p) => p.volatility).filter((v) => Number.isFinite(v))
+    const rawVolatility =
+      volatilityData.length > 0
+        ? volatilityData.reduce((a, b) => a + b, 0) / volatilityData.length
+        : 0.45
+    const pctVolatility = Number(((rawVolatility / Math.max(1, fallbackUSD)) * 100).toFixed(2))
 
     return {
       timestamp: new Date(),
@@ -390,7 +397,7 @@ class CarbonMarketService {
       averagePrice: this.currentMarketPrice,
       priceHigh,
       priceLow,
-      volatility: avgVolatility,
+      volatility: pctVolatility,
       buyVolume,
       sellVolume,
       activeOrders: this.openOrders.size,

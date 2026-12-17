@@ -60,22 +60,14 @@ export default function MarketPage() {
         <BackToHomeButton />
       </div>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Live Price Ticker */}
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-7 bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-xl p-6">
           <LivePriceTicker />
         </div>
 
-        {/* Market Analytics */}
-        <div className="lg:col-span-1">
-          <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-6">
-            <h2 className="text-2xl font-bold text-white mb-6">Market Analytics</h2>
-            <MarketAnalyticsDashboard refreshInterval={15000} showPriceHistory={true} showVolume={true} />
-          </div>
-        </div>
-
         {/* Order Form */}
-        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-6 h-fit">
+        <div className="lg:col-span-5 bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-xl p-6 h-fit">
           <h2 className="text-xl font-bold text-white mb-4">Place Order</h2>
           <div className="space-y-4">
             <div>
@@ -156,6 +148,11 @@ export default function MarketPage() {
             </Button>
           </div>
         </div>
+      </div>
+
+      {/* Full-Width Market Analytics */}
+      <div className="max-w-7xl mx-auto bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-xl p-6">
+        <MarketAnalyticsDashboard refreshInterval={15000} showPriceHistory={true} showVolume={true} />
       </div>
 
       {/* Recent Orders */}

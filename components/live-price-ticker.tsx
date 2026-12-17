@@ -98,15 +98,15 @@ export function LivePriceTicker() {
   return (
     <div className="space-y-4">
       {/* Connection Status */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-white">Live Market Data</h2>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-bold text-white whitespace-nowrap">Live Market Data</h2>
+        <div className="flex items-center gap-2 whitespace-nowrap">
           <div
-            className={`w-3 h-3 rounded-full ${
+            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
               ws.isConnected || realtime.isConnected ? 'bg-green-500' : 'bg-amber-500'
             }`}
           />
-          <span className="text-sm text-gray-300">
+          <span className="text-xs font-medium text-gray-200">
             {ws.isConnected
               ? 'Connected (WS)'
               : realtime.isConnected
@@ -120,7 +120,7 @@ export function LivePriceTicker() {
                 : 'Connecting'}
             </span>
           )}
-          <span className="text-xs text-gray-400 font-mono ml-2">(Updates: {updateCount})</span>
+          <span className="text-xs text-gray-400 font-mono">(Updates: {updateCount})</span>
         </div>
       </div>
 

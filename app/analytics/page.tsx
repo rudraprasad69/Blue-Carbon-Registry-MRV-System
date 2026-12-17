@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { ProjectComparisonAnalyzer } from '@/components/project-comparison-analyzer'
 import { HistoricalTrendsViewer } from '@/components/historical-trends-viewer'
 import { BackToHomeButton } from '@/components/back-to-home-button'
+import { useRealtimeStream } from '@/hooks/useRealtimeStream'
 
 export default function AnalyticsPage() {
+  const { snapshot } = useRealtimeStream()
   const [selectedMetric, setSelectedMetric] = useState<'creditsGenerated' | 'forestCoverArea' | 'biomassTotal' | 'carbonSequestered' | 'costPerCredit'>('creditsGenerated')
 
   const metrics = [
@@ -31,7 +33,7 @@ export default function AnalyticsPage() {
       <div className="max-w-7xl mx-auto">
         <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-4">
           <h3 className="text-white font-medium mb-3">Select Metric</h3>
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
             {metrics.map((metric) => (
               <button
                 key={metric.id}
@@ -51,7 +53,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Main Analytics Content */}
-      <div className="max-w-7xl mx-auto grid grid-cols-2 gap-6">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Comparison Analyzer */}
         <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-6">
           <h2 className="text-2xl font-bold text-white mb-6">Project Benchmarking</h2>
@@ -75,21 +77,27 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Additional Analytics Cards */}
-      <div className="max-w-7xl mx-auto grid grid-cols-3 gap-4">
-        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-4">
-          <p className="text-green-300 text-sm font-medium">Average Growth Rate</p>
-          <p className="text-3xl font-bold text-white mt-2">+12.4%</p>
-          <p className="text-green-300 text-xs mt-1">Quarter over Quarter</p>
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-5">
+          <p className="text-emerald-300 text-xs uppercase tracking-wider font-medium">Average Growth Rate</p>
+          <p className="text-3xl font-bold font-mono text-white mt-2">
+            +{snapshot?.analytics?.marketGrowthPct?.toFixed(1) ?? '12.4'}%
+          </p>
+          <p className="text-emerald-300/80 text-xs mt-1">Live quarter-over-quarter trend</p>
         </div>
-        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-4">
-          <p className="text-green-300 text-sm font-medium">Market Volatility</p>
-          <p className="text-3xl font-bold text-white mt-2">3.2%</p>
-          <p className="text-green-300 text-xs mt-1">30-day standard deviation</p>
+        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-5">
+          <p className="text-emerald-300 text-xs uppercase tracking-wider font-medium">Market Volatility</p>
+          <p className="text-3xl font-bold font-mono text-white mt-2">
+            {snapshot?.market?.volatility?.toFixed(2) ?? '1.80'}%
+          </p>
+          <p className="text-emerald-300/80 text-xs mt-1">Real-time standard deviation</p>
         </div>
-        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-4">
-          <p className="text-green-300 text-sm font-medium">Prediction Confidence</p>
-          <p className="text-3xl font-bold text-white mt-2">94.6%</p>
-          <p className="text-green-300 text-xs mt-1">90-day forecast accuracy</p>
+        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-5">
+          <p className="text-emerald-300 text-xs uppercase tracking-wider font-medium">Prediction Confidence</p>
+          <p className="text-3xl font-bold font-mono text-white mt-2">
+            {snapshot?.monitoring?.dataQuality ?? '94'}%
+          </p>
+          <p className="text-emerald-300/80 text-xs mt-1">90-day forecast integrity</p>
         </div>
       </div>
     </div>
