@@ -1,6 +1,7 @@
 <div align="center">
 
-<img width="120" height="120" alt="Blue Carbon Registry & MRV System" src="public/logo.jpg" />
+<img width="1903" height="837" alt="image" src="https://github.com/user-attachments/assets/81c69563-b45d-444e-80af-715eec08aa91" />
+
 
 <br />
 <br />
