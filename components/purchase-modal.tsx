@@ -19,7 +19,7 @@ export function PurchaseModal({ credit, open, onOpenChange }: PurchaseModalProps
   const [isProcessing, setIsProcessing] = useState(false)
   const [transactionHash, setTransactionHash] = useState<string | null>(null)
 
-  const totalPrice = credit.price * quantity
+  const totalPrice = Number((credit.price * quantity).toFixed(2))
   const gasEstimate = (totalPrice * 0.02).toFixed(2)
 
   const handlePurchase = async () => {
@@ -34,26 +34,31 @@ export function PurchaseModal({ credit, open, onOpenChange }: PurchaseModalProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md bg-white border-slate-200">
         <DialogHeader>
-          <DialogTitle>Purchase Carbon Credits</DialogTitle>
+          <DialogTitle className="text-lg font-bold text-primary">Purchase Carbon Credits</DialogTitle>
           <DialogDescription>{credit.projectName}</DialogDescription>
         </DialogHeader>
 
         {!transactionHash ? (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Project Summary */}
-            <div className="p-4 rounded-lg bg-muted/50 border border-border">
-              <p className="text-sm text-muted-foreground mb-1">Project</p>
-              <p className="font-semibold text-foreground">{credit.projectName}</p>
-              <p className="text-xs text-muted-foreground mt-2">
-                {credit.ecosystem} • {credit.location}
-              </p>
+            <div className="p-3 rounded-lg bg-slate-50/90 border border-slate-200/80">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Project</span>
+                <span className="text-xs font-mono text-muted-foreground">
+                  {credit.ecosystem} • {credit.location}
+                </span>
+              </div>
+              <p className="font-semibold text-sm text-foreground mt-1">{credit.projectName}</p>
             </div>
 
             {/* Quantity Input */}
-            <div className="space-y-2">
-              <Label htmlFor="quantity">Number of Credits</Label>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="quantity" className="text-sm font-medium">Number of Credits</Label>
+                <p className="text-xs font-mono text-muted-foreground">{credit.availableCredits.toLocaleString()} available</p>
+              </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => setQuantity(Math.max(1, quantity - 1))}>
                   −
@@ -64,7 +69,7 @@ export function PurchaseModal({ credit, open, onOpenChange }: PurchaseModalProps
                   min="1"
                   value={quantity}
                   onChange={(e) => setQuantity(Math.max(1, Number.parseInt(e.target.value) || 1))}
-                  className="text-center"
+                  className="text-center font-mono h-9"
                 />
                 <Button
                   variant="outline"
@@ -74,31 +79,30 @@ export function PurchaseModal({ credit, open, onOpenChange }: PurchaseModalProps
                   +
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">{credit.availableCredits} available</p>
             </div>
 
             {/* Price Breakdown */}
-            <div className="space-y-2 p-4 rounded-lg bg-muted/50 border border-border">
+            <div className="space-y-1.5 p-3.5 rounded-lg bg-slate-50/90 border border-slate-200/80">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Price per credit</span>
-                <span className="font-medium text-foreground">${credit.price}</span>
+                <span className="font-medium font-mono text-foreground">${Number(credit.price).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Quantity</span>
-                <span className="font-medium text-foreground">{quantity}</span>
+                <span className="font-medium font-mono text-foreground">{quantity}</span>
               </div>
-              <div className="border-t border-border pt-2 flex justify-between">
-                <span className="font-semibold text-foreground">Subtotal</span>
-                <span className="font-bold text-lg text-primary">${totalPrice}</span>
+              <div className="border-t border-slate-200 pt-2 flex justify-between items-baseline">
+                <span className="font-semibold text-sm text-foreground">Subtotal</span>
+                <span className="font-bold text-lg font-mono text-primary">${totalPrice.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Est. Gas Fee</span>
-                <span>~${gasEstimate}</span>
+                <span className="font-mono">~${gasEstimate}</span>
               </div>
             </div>
 
             {/* Warning */}
-            <Alert>
+            <Alert className="py-2.5">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription className="text-xs">
                 This transaction will be recorded on the blockchain. Verify all details before confirming.
@@ -106,7 +110,7 @@ export function PurchaseModal({ credit, open, onOpenChange }: PurchaseModalProps
             </Alert>
 
             {/* Actions */}
-            <div className="flex gap-2">
+            <div className="flex gap-2.5 pt-1">
               <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1">
                 Cancel
               </Button>
