@@ -15,6 +15,7 @@ import { ReportingDashboard } from "./reporting-dashboard"
 import { SearchDiscovery } from "./search-discovery"
 import { RefreshIndicator } from "./refresh-indicator"
 import { useAutoRefresh } from "@/hooks/use-auto-refresh"
+import { useRealtimeStream } from "@/hooks/useRealtimeStream"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { SiteFooter } from "./site-footer"
 
@@ -44,9 +45,10 @@ export function Dashboard() {
   }
 
   const { lastRefresh, isRefreshing, manualRefresh } = useAutoRefresh({
-    interval: 5 * 60 * 1000, // Refresh every 5 minutes
+    interval: 5 * 1000, // Fallback tick every 5 seconds
     enabled: true,
   })
+  const realtime = useRealtimeStream()
 
   return (
     <div className="flex min-h-screen bcr-editorial-surface relative overflow-x-hidden">
@@ -87,7 +89,16 @@ export function Dashboard() {
 
         {/* Refresh Indicator */}
         <div className="px-6 pt-2.5 pb-2 bg-background/90 border-b border-border">
-          <RefreshIndicator lastRefresh={lastRefresh} isRefreshing={isRefreshing} onRefresh={manualRefresh} />
+          <RefreshIndicator
+            lastRefresh={realtime.lastUpdated || lastRefresh}
+            isRefreshing={isRefreshing}
+            onRefresh={() => {
+              manualRefresh()
+              void realtime.refresh()
+            }}
+            isLive={realtime.isConnected}
+            dataMode={realtime.snapshot?.dataMode}
+          />
         </div>
 
         {/* Content Area */}

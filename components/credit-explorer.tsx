@@ -1,9 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Filters } from "./filters"
 import { CreditCard } from "./credit-card"
 import { mockCredits } from "@/lib/mock-data"
+import { useRealtimeStream } from "@/hooks/useRealtimeStream"
 
 interface CreditExplorerProps {
   walletConnected: boolean
@@ -21,27 +22,52 @@ export function CreditExplorer({ walletConnected }: CreditExplorerProps) {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
   const [isClient, setIsClient] = useState(false)
 
+  const realtime = useRealtimeStream()
+
   // Initialize lastUpdated only on client
   useEffect(() => {
     setIsClient(true)
     setLastUpdated(new Date())
   }, [])
 
-  useEffect(() => {
-    const refreshInterval = setInterval(() => {
-      const updatedCredits = mockCredits.map((credit) => ({
-        ...credit,
-        lastUpdated: new Date().toISOString(),
-        price: Math.max(15, credit.price + (Math.random() - 0.5) * 2),
-      }))
-      setCredits(updatedCredits)
-      setLastUpdated(new Date())
-      // Re-apply current filters when data refreshes
-      applyFiltersAndSort(updatedCredits, filters, sortBy)
-    }, 30000)
+  const applyFiltersAndSort = useCallback(
+    (
+      creditsToFilter: typeof mockCredits,
+      filtersToApply: typeof filters,
+      sortMethod: typeof sortBy,
+    ) => {
+      let filtered = creditsToFilter
 
-    return () => clearInterval(refreshInterval)
-  }, [filters, sortBy])
+      if (filtersToApply.ecosystem && filtersToApply.ecosystem.length > 0) {
+        filtered = filtered.filter((c) => filtersToApply.ecosystem.includes(c.ecosystem))
+      }
+
+      filtered = filtered.filter(
+        (c) => c.price >= filtersToApply.priceRange[0] && c.price <= filtersToApply.priceRange[1],
+      )
+
+      if (filtersToApply.verificationOnly) {
+        filtered = filtered.filter((c) => c.verificationStatus === "verified")
+      }
+
+      const sorted = [...filtered].sort((a, b) => {
+        if (sortMethod === "price-low") return a.price - b.price
+        if (sortMethod === "price-high") return b.price - a.price
+        return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime()
+      })
+
+      setFilteredCredits(sorted)
+    },
+    [],
+  )
+
+  // Apply real-time server credit prices & timestamps continuously
+  useEffect(() => {
+    if (!realtime.snapshot?.credits) return
+    setCredits(realtime.snapshot.credits)
+    setLastUpdated(new Date(realtime.snapshot.timestamp))
+    applyFiltersAndSort(realtime.snapshot.credits, filters, sortBy)
+  }, [realtime.snapshot, filters, sortBy, applyFiltersAndSort])
 
   const handleFilterChange = (newFilters: any) => {
     setFilters(newFilters)
@@ -51,34 +77,6 @@ export function CreditExplorer({ walletConnected }: CreditExplorerProps) {
   const handleSortChange = (newSort: "price-low" | "price-high" | "newest") => {
     setSortBy(newSort)
     applyFiltersAndSort(credits, filters, newSort)
-  }
-
-  const applyFiltersAndSort = (
-    creditsToFilter: typeof mockCredits,
-    filtersToApply: typeof filters,
-    sortMethod: typeof sortBy,
-  ) => {
-    let filtered = creditsToFilter
-
-    if (filtersToApply.ecosystem && filtersToApply.ecosystem.length > 0) {
-      filtered = filtered.filter((c) => filtersToApply.ecosystem.includes(c.ecosystem))
-    }
-
-    filtered = filtered.filter(
-      (c) => c.price >= filtersToApply.priceRange[0] && c.price <= filtersToApply.priceRange[1],
-    )
-
-    if (filtersToApply.verificationOnly) {
-      filtered = filtered.filter((c) => c.verificationStatus === "verified")
-    }
-
-    const sorted = [...filtered].sort((a, b) => {
-      if (sortMethod === "price-low") return a.price - b.price
-      if (sortMethod === "price-high") return b.price - a.price
-      return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime()
-    })
-
-    setFilteredCredits(sorted)
   }
 
   return (

@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { useWebSocket } from '@/hooks/useWebSocket'
+import { useRealtimeStream } from '@/hooks/useRealtimeStream'
 
 interface PriceData {
   priceUSD: number
@@ -23,10 +24,34 @@ interface MarketMetrics {
 
 export function LivePriceTicker() {
   const ws = useWebSocket()
+  const realtime = useRealtimeStream()
   const [price, setPrice] = useState<PriceData | null>(null)
   const [metrics, setMetrics] = useState<MarketMetrics | null>(null)
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [updateCount, setUpdateCount] = useState(0)
+
+  // Feed live SSE snapshot whenever WebSocket server is unavailable or idle
+  useEffect(() => {
+    if (!realtime.snapshot || ws.isConnected) return
+    const m = realtime.snapshot.market
+    setPrice({
+      priceUSD: m.priceUSD,
+      priceEUR: m.priceEUR,
+      priceGBP: m.priceGBP,
+      change24h: m.change24h,
+      changePercent: m.changePercent,
+      lastUpdated: realtime.snapshot.timestamp,
+    })
+    setMetrics({
+      totalVolume: m.totalVolume,
+      buyVolume: m.buyVolume,
+      sellVolume: m.sellVolume,
+      tradingPairs: m.tradingPairs,
+      activeTraders: m.activeTraders,
+      volatility: m.volatility,
+    })
+    setUpdateCount((c) => c + 1)
+  }, [realtime.snapshot, ws.isConnected])
 
   // Subscribe to updates on connect
   useEffect(() => {
@@ -76,16 +101,26 @@ export function LivePriceTicker() {
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-white">Live Market Data</h2>
         <div className="flex items-center gap-2">
-          <div className={`w-3 h-3 rounded-full ${ws.isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
-          <span className="text-sm text-gray-300">{ws.isConnected ? 'Connected' : 'Disconnected'}</span>
-          {(ws.isStale || !ws.isConnected) && (
+          <div
+            className={`w-3 h-3 rounded-full ${
+              ws.isConnected || realtime.isConnected ? 'bg-green-500' : 'bg-amber-500'
+            }`}
+          />
+          <span className="text-sm text-gray-300">
+            {ws.isConnected
+              ? 'Connected (WS)'
+              : realtime.isConnected
+                ? 'Live Stream (SSE)'
+                : 'Syncing'}
+          </span>
+          {!ws.isConnected && !realtime.isConnected && ws.isStale && (
             <span className="px-2 py-0.5 rounded text-xs font-medium bg-amber-900/60 text-amber-300 border border-amber-700/70">
               {ws.reconnectAttempt > 0
-                ? `Stale / Reconnecting (${ws.reconnectAttempt})`
-                : 'Stale Ticker'}
+                ? `Reconnecting (${ws.reconnectAttempt})`
+                : 'Connecting'}
             </span>
           )}
-          <span className="text-xs text-gray-500 ml-2">(Updates: {updateCount})</span>
+          <span className="text-xs text-gray-400 font-mono ml-2">(Updates: {updateCount})</span>
         </div>
       </div>
 

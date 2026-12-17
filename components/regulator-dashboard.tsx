@@ -7,6 +7,7 @@ import { ComplianceViolations } from "./compliance-violations"
 import { RegulatoryReports } from "./regulatory-reports"
 import { CheckCircle2, AlertTriangle, Clock, BarChart3, FileText } from "lucide-react"
 import { SubFeatureSelector } from "./sub-feature-selector"
+import { useRealtimeStream } from "@/hooks/useRealtimeStream"
 
 interface RegulatorDashboardProps {
   onBack?: () => void
@@ -14,6 +15,8 @@ interface RegulatorDashboardProps {
 
 export function RegulatorDashboard({ onBack }: RegulatorDashboardProps) {
   const [activeSubFeature, setActiveSubFeature] = useState<"audits" | "violations" | "reports">("audits")
+  const { snapshot } = useRealtimeStream()
+  const regStats = snapshot?.regulator
 
   const subFeatures = [
     {
@@ -55,7 +58,7 @@ export function RegulatorDashboard({ onBack }: RegulatorDashboardProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-accent">8</p>
+            <p className="text-3xl font-bold text-accent font-mono">{regStats?.auditsCompleted ?? 8}</p>
             <p className="text-xs text-muted-foreground mt-2">This quarter</p>
           </CardContent>
         </Card>
@@ -68,8 +71,8 @@ export function RegulatorDashboard({ onBack }: RegulatorDashboardProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-primary">18,500</p>
-            <p className="text-xs text-muted-foreground mt-2">Compliance rate 94.2%</p>
+            <p className="text-3xl font-bold text-primary font-mono">{(regStats?.creditsVerified ?? 18500).toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground mt-2">Compliance rate {regStats?.complianceRate ?? 94.2}%</p>
           </CardContent>
         </Card>
 
@@ -81,7 +84,7 @@ export function RegulatorDashboard({ onBack }: RegulatorDashboardProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-red-600">2</p>
+            <p className="text-3xl font-bold text-red-600 font-mono">{regStats?.activeViolations ?? 2}</p>
             <p className="text-xs text-muted-foreground mt-2">Under investigation</p>
           </CardContent>
         </Card>
@@ -94,7 +97,7 @@ export function RegulatorDashboard({ onBack }: RegulatorDashboardProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-foreground">3</p>
+            <p className="text-3xl font-bold text-foreground font-mono">{regStats?.pendingAudits ?? 3}</p>
             <p className="text-xs text-muted-foreground mt-2">Scheduled this month</p>
           </CardContent>
         </Card>

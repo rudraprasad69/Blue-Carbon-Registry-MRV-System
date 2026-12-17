@@ -1,32 +1,44 @@
 "use client"
 
-import { RefreshCw, Clock } from "lucide-react"
+import { useEffect, useState } from "react"
+import { RefreshCw, Clock, Radio } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 interface RefreshIndicatorProps {
   lastRefresh: string
   isRefreshing: boolean
   onRefresh: () => void
+  isLive?: boolean
+  dataMode?: string
 }
 
-export function RefreshIndicator({ lastRefresh, isRefreshing, onRefresh }: RefreshIndicatorProps) {
-  const getTimeSinceRefresh = () => {
-    const now = new Date()
-    const last = new Date(lastRefresh)
-    const diffMinutes = Math.floor((now.getTime() - last.getTime()) / 60000)
+export function RefreshIndicator({
+  lastRefresh,
+  isRefreshing,
+  onRefresh,
+  isLive = false,
+  dataMode,
+}: RefreshIndicatorProps) {
+  const [mounted, setMounted] = useState(false)
 
-    if (diffMinutes < 1) return "Just now"
-    if (diffMinutes === 1) return "1 minute ago"
-    if (diffMinutes < 60) return `${diffMinutes} minutes ago`
-    return `${Math.floor(diffMinutes / 60)} hours ago`
-  }
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const formattedTime = mounted ? new Date(lastRefresh).toLocaleTimeString() : "Syncing..."
 
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Clock className="w-3 h-3" />
-        <span>Last updated: {getTimeSinceRefresh()}</span>
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+        <Clock className="w-3.5 h-3.5" />
+        <span>Live Updated: {formattedTime}</span>
       </div>
+      {isLive && (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <Radio className="w-3 h-3 text-emerald-600" />
+          <span>{dataMode === "live-external" ? "Live External Telemetry" : "Real-Time Stream"}</span>
+        </span>
+      )}
       <Button
         variant="outline"
         size="sm"

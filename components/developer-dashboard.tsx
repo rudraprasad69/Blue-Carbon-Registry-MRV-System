@@ -7,6 +7,7 @@ import { MrvMonitoring } from "./mrv-monitoring"
 import { FieldSites } from "./field-sites"
 import { TrendingUp, AlertCircle, CheckCircle, Clock, BarChart3, MapPin } from "lucide-react"
 import { SubFeatureSelector } from "./sub-feature-selector"
+import { useRealtimeStream } from "@/hooks/useRealtimeStream"
 
 interface DeveloperDashboardProps {
   onBack?: () => void
@@ -14,6 +15,8 @@ interface DeveloperDashboardProps {
 
 export function DeveloperDashboard({ onBack }: DeveloperDashboardProps) {
   const [activeSubFeature, setActiveSubFeature] = useState<"projects" | "mrv" | "sites">("projects")
+  const { snapshot } = useRealtimeStream()
+  const devStats = snapshot?.developer
 
   const subFeatures = [
     {
@@ -55,7 +58,7 @@ export function DeveloperDashboard({ onBack }: DeveloperDashboardProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-accent">2</p>
+            <p className="text-3xl font-bold text-accent font-mono">{devStats?.activeProjects ?? 2}</p>
             <p className="text-xs text-muted-foreground mt-2">Under management</p>
           </CardContent>
         </Card>
@@ -68,7 +71,7 @@ export function DeveloperDashboard({ onBack }: DeveloperDashboardProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-primary">4,300</p>
+            <p className="text-3xl font-bold text-primary font-mono">{(devStats?.creditsGenerated ?? 4300).toLocaleString()}</p>
             <p className="text-xs text-muted-foreground mt-2">Total verified</p>
           </CardContent>
         </Card>
@@ -81,7 +84,7 @@ export function DeveloperDashboard({ onBack }: DeveloperDashboardProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-yellow-600">250</p>
+            <p className="text-3xl font-bold text-yellow-600 font-mono">{devStats?.pendingVerification ?? 250}</p>
             <p className="text-xs text-muted-foreground mt-2">Under audit</p>
           </CardContent>
         </Card>
@@ -94,7 +97,7 @@ export function DeveloperDashboard({ onBack }: DeveloperDashboardProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-foreground">18</p>
+            <p className="text-3xl font-bold text-foreground font-mono">{devStats?.daysUntilNextAudit ?? 18}</p>
             <p className="text-xs text-muted-foreground mt-2">Days remaining</p>
           </CardContent>
         </Card>

@@ -7,8 +7,17 @@ import { ImpactMetrics } from "./impact-metrics"
 import { MarketIntelligence } from "./market-intelligence"
 import { PortfolioAnalytics } from "./portfolio-analytics"
 import { TrendingUp, Leaf, Users, Target } from "lucide-react"
+import { useRealtimeStream } from "@/hooks/useRealtimeStream"
 
 export function AnalyticsDashboard() {
+  const { snapshot } = useRealtimeStream()
+  const stats = snapshot?.analytics
+  const marketMillions = stats ? (stats.marketValueUsd / 1_000_000).toFixed(2) : "2.30"
+  const growthPct = stats ? stats.marketGrowthPct.toFixed(1) : "12.0"
+  const totalCo2K = stats ? (stats.totalCo2Sequestered / 1000).toFixed(2) : "17.50"
+  const beneficiaries = stats ? stats.communityBeneficiaries.toLocaleString() : "5,470"
+  const portfolioHealth = stats ? stats.avgPortfolioHealth.toFixed(1) : "8.2"
+
   return (
     <div className="space-y-8">
       {/* Key Metrics */}
@@ -21,8 +30,8 @@ export function AnalyticsDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-primary">$2.3M</p>
-            <p className="text-xs text-green-600 mt-2">+12% from last month</p>
+            <p className="text-3xl font-bold text-primary font-mono">${marketMillions}M</p>
+            <p className="text-xs text-green-600 mt-2">+{growthPct}% live market delta</p>
           </CardContent>
         </Card>
 
@@ -34,7 +43,7 @@ export function AnalyticsDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-accent">17.5K</p>
+            <p className="text-3xl font-bold text-accent font-mono">{totalCo2K}K</p>
             <p className="text-xs text-muted-foreground mt-2">Metric tons this year</p>
           </CardContent>
         </Card>
@@ -47,7 +56,7 @@ export function AnalyticsDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-foreground">5,470</p>
+            <p className="text-3xl font-bold text-foreground font-mono">{beneficiaries}</p>
             <p className="text-xs text-muted-foreground mt-2">Direct impact beneficiaries</p>
           </CardContent>
         </Card>
@@ -60,7 +69,7 @@ export function AnalyticsDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-green-600">8.2/10</p>
+            <p className="text-3xl font-bold text-green-600 font-mono">{portfolioHealth}/10</p>
             <p className="text-xs text-muted-foreground mt-2">Diversification score</p>
           </CardContent>
         </Card>

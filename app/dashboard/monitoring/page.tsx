@@ -1,10 +1,11 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import AdvancedMonitoringDashboard from '@/components/advanced-monitoring-dashboard'
+import { useRealtimeStream } from '@/hooks/useRealtimeStream'
 import {
   BarChart,
   Bar,
@@ -60,6 +61,22 @@ export default function MonitoringPage() {
   const [selectedProject] = useState('project-001')
   const [timeRange, setTimeRange] = useState('30days')
   const [isExporting, setIsExporting] = useState(false)
+  const [vegetationTrends, setVegetationTrends] = useState(VEGETATION_TRENDS)
+  const { snapshot, isConnected, lastUpdated, refresh } = useRealtimeStream()
+  const liveMon = snapshot?.monitoring
+
+  useEffect(() => {
+    if (!liveMon || !snapshot?.timestamp) return
+    const label = new Date(snapshot.timestamp).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+    setVegetationTrends((prev) => [
+      ...prev.slice(-11),
+      { date: label, ndvi: liveMon.ndvi, evi: liveMon.evi, moisture: liveMon.moisture },
+    ])
+  }, [liveMon, snapshot?.timestamp])
 
   const handleExportReport = async () => {
     setIsExporting(true)
@@ -95,9 +112,12 @@ export default function MonitoringPage() {
               <Download className="w-4 h-4" />
               {isExporting ? 'Exporting...' : 'Export Report'}
             </Button>
-            <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
+            <Button
+              onClick={() => void refresh()}
+              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
               <RefreshCw className="w-4 h-4" />
-              Refresh Data
+              {isConnected ? 'Live Sync' : 'Refresh Data'}
             </Button>
           </div>
         </div>
@@ -107,10 +127,12 @@ export default function MonitoringPage() {
           <Card className="border-l-4 border-l-green-500">
             <CardContent className="pt-6">
               <div className="text-sm text-gray-600 mb-2">Vegetation Health</div>
-              <div className="text-3xl font-bold text-green-600 mb-1">78%</div>
+              <div className="text-3xl font-bold text-green-600 mb-1 font-mono">
+                {liveMon?.vegetationHealth ?? 78}%
+              </div>
               <div className="flex items-center gap-1 text-xs text-green-600">
                 <TrendingUp className="w-3 h-3" />
-                +2.5% this week
+                NDVI {liveMon?.ndvi ?? 0.72} • EVI {liveMon?.evi ?? 0.55}
               </div>
             </CardContent>
           </Card>
@@ -118,10 +140,12 @@ export default function MonitoringPage() {
           <Card className="border-l-4 border-l-blue-500">
             <CardContent className="pt-6">
               <div className="text-sm text-gray-600 mb-2">Biomass Estimate</div>
-              <div className="text-3xl font-bold text-blue-600 mb-1">185.3 t/ha</div>
+              <div className="text-3xl font-bold text-blue-600 mb-1 font-mono">
+                {liveMon?.biomassEstimate ?? 185.3} t/ha
+              </div>
               <div className="flex items-center gap-1 text-xs text-blue-600">
                 <TrendingUp className="w-3 h-3" />
-                +4.2 t/ha this month
+                Moisture {liveMon?.moisture ?? 65}%
               </div>
             </CardContent>
           </Card>
@@ -129,10 +153,12 @@ export default function MonitoringPage() {
           <Card className="border-l-4 border-l-cyan-500">
             <CardContent className="pt-6">
               <div className="text-sm text-gray-600 mb-2">Carbon Sequestered</div>
-              <div className="text-3xl font-bold text-cyan-600 mb-1">72 tCO₂e</div>
+              <div className="text-3xl font-bold text-cyan-600 mb-1 font-mono">
+                {liveMon?.carbonSequestered ?? 72} tCO₂e
+              </div>
               <div className="flex items-center gap-1 text-xs text-cyan-600">
                 <TrendingUp className="w-3 h-3" />
-                +2.1 tCO₂e/month
+                Live Server Stream ({snapshot?.dataMode === 'live-external' ? 'External' : '2s Tick'})
               </div>
             </CardContent>
           </Card>
@@ -140,9 +166,11 @@ export default function MonitoringPage() {
           <Card className="border-l-4 border-l-purple-500">
             <CardContent className="pt-6">
               <div className="text-sm text-gray-600 mb-2">Data Quality</div>
-              <div className="text-3xl font-bold text-purple-600 mb-1">94%</div>
+              <div className="text-3xl font-bold text-purple-600 mb-1 font-mono">
+                {liveMon?.dataQuality ?? 94}%
+              </div>
               <div className="text-xs text-gray-600 mt-1">
-                8/8 sensors operational
+                {liveMon?.sensorsOperational ?? 8}/{liveMon?.totalSensors ?? 8} sensors operational
               </div>
             </CardContent>
           </Card>
@@ -163,7 +191,7 @@ export default function MonitoringPage() {
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
-                <ComposedChart data={VEGETATION_TRENDS}>
+                <ComposedChart data={vegetationTrends}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" stroke="#666" />
                   <YAxis stroke="#666" />
@@ -309,8 +337,8 @@ export default function MonitoringPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
                 <p className="text-gray-600 mb-1">Last Update</p>
-                <p className="font-semibold text-gray-900">
-                  {new Date().toLocaleTimeString()}
+                <p className="font-semibold text-gray-900 font-mono">
+                  {lastUpdated ? new Date(lastUpdated).toLocaleTimeString() : 'Connecting...'}
                 </p>
               </div>
               <div>

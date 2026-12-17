@@ -4,8 +4,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { AlertCircle, CheckCircle } from "lucide-react"
 import { chainlinkOracles } from "@/lib/oracle-feeds"
+import { useRealtimeStream } from "@/hooks/useRealtimeStream"
 
 export function OracleDataDisplay() {
+  const { snapshot } = useRealtimeStream()
+  const feeds = chainlinkOracles.map((oracle) => {
+    const liveFeed = snapshot?.oracles?.find((f) =>
+      f.name.toLowerCase().includes(oracle.ecosystem.toLowerCase()),
+    )
+    return {
+      ...oracle,
+      price: liveFeed?.price ?? oracle.price,
+      lastUpdate: liveFeed?.lastUpdate ?? oracle.lastUpdate,
+      dataAge: liveFeed ? 2 : oracle.dataAge,
+    }
+  })
+
   return (
     <Card className="border-border">
       <CardHeader>
@@ -13,7 +27,7 @@ export function OracleDataDisplay() {
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
-          {chainlinkOracles.map((oracle) => (
+          {feeds.map((oracle) => (
             <div key={oracle.id} className="p-3 rounded-lg border border-border">
               <div className="flex items-start justify-between mb-2">
                 <div>
