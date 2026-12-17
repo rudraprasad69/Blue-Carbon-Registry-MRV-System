@@ -55,9 +55,9 @@ export async function POST(request: NextRequest) {
     })
 
     // Calculate statistics for context
-    const sorted = [...historicalValues].sort((a, b) => a - b)
-    const mean = historicalValues.reduce((a, b) => a + b) / historicalValues.length
-    const variance = historicalValues.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / historicalValues.length
+    const numericHistory: number[] = historicalValues.map(Number)
+    const mean = numericHistory.reduce((a, b) => a + b, 0) / numericHistory.length
+    const variance = numericHistory.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / numericHistory.length
     const stdDev = Math.sqrt(variance)
 
     return NextResponse.json({

@@ -23,6 +23,11 @@ interface CreditCardProps {
     image: string
     lastUpdated?: string
     dataQuality?: { overall: number; confidence: number; source: string; dataAge: number }
+    vintageYear?: number
+    methodologyCode?: string
+    icvcmCcpEligible?: boolean
+    article6Status?: string
+    permanenceScore?: number
   }
 }
 
@@ -54,6 +59,25 @@ export function CreditCard({ credit }: CreditCardProps) {
           <div className="mb-4">
             <h3 className="font-bold text-lg text-foreground mb-1">{credit.projectName}</h3>
             <p className="text-sm text-muted-foreground">{credit.ecosystem}</p>
+            {(credit.methodologyCode || credit.icvcmCcpEligible || credit.article6Status) && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {credit.methodologyCode && (
+                  <Badge variant="outline" className="text-[10px] font-mono">
+                    {credit.methodologyCode} {credit.vintageYear ? `• ${credit.vintageYear}` : ""}
+                  </Badge>
+                )}
+                {credit.icvcmCcpEligible && (
+                  <Badge className="text-[10px] bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">
+                    ICVCM CCP
+                  </Badge>
+                )}
+                {credit.article6Status && (
+                  <Badge variant="secondary" className="text-[10px]">
+                    Art.6: {credit.article6Status}
+                  </Badge>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Location */}

@@ -243,10 +243,14 @@ export async function handleGetTimeSeries(
  * GET /api/history/prediction?projectId=proj-001&metric=creditsGenerated
  * Get trend prediction
  */
-export async function handleGetPrediction(projectId: string, metric: string): Promise<ApiResponse<any>> {
+export async function handleGetPrediction(
+  projectId: string,
+  metric: string,
+  modelType: 'PROPHET' | 'ARIMA' | 'LSTM' = 'PROPHET',
+): Promise<ApiResponse<any>> {
   try {
     const service = getHistoricalService()
-    const prediction = service.predictTrend(projectId, metric, 90)
+    const prediction = await service.predictTrend(projectId, metric, modelType)
 
     return {
       success: true,
@@ -367,10 +371,24 @@ export async function handleCreateUser(userData: {
   name: string
   role: 'admin' | 'verifier' | 'project_manager' | 'viewer'
   organization: string
+  status?: 'active' | 'inactive' | 'suspended'
+  lastLogin?: string
+  projectAccess?: string[]
 }): Promise<ApiResponse<any>> {
   try {
+    if (!userData?.email || !userData?.name) {
+      throw new Error('User email and name are required')
+    }
     const service = getAdminService()
-    const user = service.createUser(userData)
+    const user = service.createUser({
+      email: userData.email,
+      name: userData.name,
+      role: userData.role || 'viewer',
+      organization: userData.organization || 'Blue Carbon Registry',
+      status: userData.status || 'active',
+      lastLogin: userData.lastLogin || new Date().toISOString(),
+      projectAccess: userData.projectAccess || [],
+    })
 
     return {
       success: true,
@@ -447,23 +465,35 @@ export async function handleExport(exportData: {
   data: any
   format: 'csv' | 'json' | 'pdf' | 'excel'
   projectId: string
+  projectName?: string
 }): Promise<ApiResponse<any>> {
   try {
+    if (!exportData || !exportData.format || !exportData.data) {
+      throw new Error('Export format and data are required')
+    }
     const service = getExportService()
+    const exportOptions = {
+      format: exportData.format,
+      includeCharts: true,
+      includeRecommendations: true,
+      includeSatelliteImages: true,
+      projectId: exportData.projectId || 'project-001',
+      projectName: exportData.projectName || exportData.projectId || 'Blue Carbon Project',
+    }
     let result: any
 
     switch (exportData.format) {
       case 'csv':
-        result = await service.exportToCSV(exportData.data, {})
+        result = await service.exportToCSV(exportData.data, exportOptions)
         break
       case 'json':
-        result = await service.exportToJSON(exportData.data, {})
+        result = await service.exportToJSON(exportData.data, exportOptions)
         break
       case 'pdf':
-        result = await service.exportToPDF(exportData.data, {})
+        result = await service.exportToPDF(exportData.data, exportOptions)
         break
       case 'excel':
-        result = await service.exportToExcel(exportData.data, {})
+        result = await service.exportToExcel(exportData.data, exportOptions)
         break
       default:
         throw new Error('Unsupported export format')
@@ -490,11 +520,14 @@ export async function handleExport(exportData: {
 /**
  * Create Next.js API route handler
  * Usage: export const GET = createHandler(handleGetMarketPrice)
+ * or:    export const POST = createHandler((req) => ...)
  */
-export function createHandler(handler: () => Promise<ApiResponse<any>>) {
-  return async (request: Request) => {
+export function createHandler<TRequest extends Request = any>(
+  handler: (request: TRequest, context?: any) => Promise<ApiResponse<any>>,
+) {
+  return async (request: TRequest, context?: any) => {
     try {
-      const result = await handler()
+      const result = await handler(request, context)
       return new Response(JSON.stringify(result), {
         status: result.success ? 200 : 400,
         headers: { 'Content-Type': 'application/json' },

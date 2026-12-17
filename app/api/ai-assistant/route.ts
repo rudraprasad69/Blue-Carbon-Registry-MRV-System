@@ -8,6 +8,15 @@ import { getAIProjectAssistant } from '@/lib/ai-project-assistant'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
+    if (body.action === 'market-analysis') {
+      return handleMarketAnalysis(body)
+    }
+    if (body.action === 'project-recommendation') {
+      return handleProjectRecommendation(body)
+    }
+    if (body.action === 'suggest-trading-strategy') {
+      return handleSuggestTradingStrategy(body)
+    }
     const { query, sessionId, projectContext } = body
 
     if (!query) {
@@ -49,11 +58,19 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const action = searchParams.get('action') || 'projects'
+  if (action === 'conversation') return getConversation(request)
+  if (action === 'insights') return getInsights(request)
+  return getProjects(request)
+}
+
 /**
- * GET /api/ai-assistant/projects
+ * GET /api/ai-assistant?action=projects
  * Get all projects in the knowledge base
  */
-export async function getProjects(request: NextRequest) {
+async function getProjects(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const creditType = searchParams.get('creditType')
@@ -97,7 +114,7 @@ export async function getProjects(request: NextRequest) {
  * GET /api/ai-assistant/conversation
  * Get conversation history
  */
-export async function getConversation(request: NextRequest) {
+async function getConversation(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const sessionId = searchParams.get('sessionId')
@@ -141,9 +158,8 @@ export async function getConversation(request: NextRequest) {
  * POST /api/ai-assistant/market-analysis
  * Get detailed market analysis
  */
-export async function marketAnalysis(request: NextRequest) {
+async function handleMarketAnalysis(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { creditType = 'renewable' } = body
 
     const assistant = getAIProjectAssistant()
@@ -189,9 +205,8 @@ export async function marketAnalysis(request: NextRequest) {
  * POST /api/ai-assistant/project-recommendation
  * Get project recommendations based on criteria
  */
-export async function projectRecommendation(request: NextRequest) {
+async function handleProjectRecommendation(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { maxPrice = 20, minCarbonImpact = 0, preferVerified = true } = body
 
     const assistant = getAIProjectAssistant()
@@ -239,7 +254,7 @@ export async function projectRecommendation(request: NextRequest) {
  * GET /api/ai-assistant/insights
  * Get AI-generated insights about the market and projects
  */
-export async function getInsights(request: NextRequest) {
+async function getInsights(request: NextRequest) {
   try {
     const assistant = getAIProjectAssistant()
     const projects = assistant.getAllProjects()
@@ -305,9 +320,8 @@ export async function getInsights(request: NextRequest) {
  * POST /api/ai-assistant/suggest-trading-strategy
  * Get AI-suggested trading strategy
  */
-export async function suggestTradingStrategy(request: NextRequest) {
+async function handleSuggestTradingStrategy(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { investmentAmount = 10000, riskTolerance = 'moderate', timeHorizon = '12 months' } = body
 
     return NextResponse.json({

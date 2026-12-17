@@ -92,6 +92,7 @@ contract CarbonCreditIssuer {
         require(carbonSequestered > 0, "Carbon sequestered must be > 0");
         require(confidence >= verificationThreshold, "Confidence below threshold");
         require(confidence <= 100, "Confidence must be <= 100");
+        require(!hasProjectIssuedCreditsThisYear(projectId), "Annual issuance limit reached");
         
         // Store verification
         ProjectVerification memory verification = ProjectVerification({
@@ -113,7 +114,7 @@ contract CarbonCreditIssuer {
         emit ProjectVerified(projectId, carbonSequestered, confidence, methodology);
         
         // Issue credits (1 credit = 1 ton CO2e)
-        _issueCreditsToProject(projectId, projectName, projectOwner, carbonSequestered);
+        _issueCreditsToProject(projectId, projectName, projectOwner, carbonSequestered, methodology, ipfsHash);
         
         return true;
     }
@@ -125,16 +126,18 @@ contract CarbonCreditIssuer {
         string memory projectId,
         string memory projectName,
         address projectOwner,
-        uint256 amount
+        uint256 amount,
+        string memory methodology,
+        string memory ipfsHash
     ) internal {
         
-        uint256 creditId = carbonCreditToken.issueCredits(
+        carbonCreditToken.issueCredits(
             projectOwner,
             projectName,
             "Blue Carbon Ecosystem",
             amount,
             50, // 50 tons CO2e per hectare per year (average for mangroves)
-            "Multi-source Verification"
+            bytes(methodology).length > 0 ? methodology : "VM0033 Multi-source Verification"
         );
         
         // Record issuance
@@ -143,7 +146,7 @@ contract CarbonCreditIssuer {
             issuanceDate: block.timestamp,
             tokenPrice: 15 * 10 ** 18, // $15 per credit (in wei)
             recipientAddress: projectOwner,
-            verificationHash: ""
+            verificationHash: ipfsHash
         }));
         
         emit CreditsIssued(projectId, amount, block.timestamp, projectOwner);

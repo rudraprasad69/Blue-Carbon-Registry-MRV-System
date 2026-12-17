@@ -299,6 +299,7 @@ export async function runCompleteVerificationPipeline(
             satelliteData,
             sensorData
           )
+          result.phases.validation = validationResult as any
           
           // Handle validation result safely - don't assign incompatible type
           if (validationResult && typeof validationResult === 'object') {

@@ -8,6 +8,12 @@ import { getComplianceService } from '@/lib/compliance-service'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
+    if (body.action === 'report') {
+      return generateReportFromBody(body)
+    }
+    if (body.action === 'validate') {
+      return validateDataFromBody(body)
+    }
     const { user, action, resourceType, resourceId, changes, ipAddress } = body
 
     const compliance = getComplianceService()
@@ -40,11 +46,21 @@ export async function POST(request: NextRequest) {
   }
 }
 
-/**
- * GET /api/compliance/audit-trail
- * Get audit trail for a resource
- */
-export async function getAuditTrail(request: NextRequest) {
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const action = searchParams.get('action') || 'metrics'
+  if (action === 'audit-trail') return getAuditTrail(request)
+  if (action === 'requirements') return getRequirements(request)
+  if (action === 'audit-report') return getAuditReport(request)
+  if (action === 'export') return exportData(request)
+  return getMetrics(request)
+}
+
+export async function PUT(request: NextRequest) {
+  return updateRequirement(request)
+}
+
+async function getAuditTrail(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const resourceId = searchParams.get('resourceId')
@@ -85,9 +101,8 @@ export async function getAuditTrail(request: NextRequest) {
  * POST /api/compliance/report
  * Generate compliance report
  */
-export async function generateReport(request: NextRequest) {
+async function generateReportFromBody(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { organization, framework, period } = body
 
     if (!organization || !framework) {
@@ -132,9 +147,8 @@ export async function generateReport(request: NextRequest) {
  * POST /api/compliance/validate
  * Validate data against compliance requirements
  */
-export async function validateData(request: NextRequest) {
+async function validateDataFromBody(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { data, validationType } = body
 
     if (!validationType) {
@@ -167,7 +181,7 @@ export async function validateData(request: NextRequest) {
  * GET /api/compliance/requirements
  * Get regulatory requirements and checklist
  */
-export async function getRequirements(request: NextRequest) {
+async function getRequirements(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const framework = searchParams.get('framework') || 'VCS'
@@ -198,7 +212,7 @@ export async function getRequirements(request: NextRequest) {
  * PUT /api/compliance/requirement
  * Update requirement status
  */
-export async function updateRequirement(request: NextRequest) {
+async function updateRequirement(request: NextRequest) {
   try {
     const body = await request.json()
     const { requirementId, status, evidence } = body
@@ -236,7 +250,7 @@ export async function updateRequirement(request: NextRequest) {
  * GET /api/compliance/audit-report
  * Generate detailed audit report
  */
-export async function getAuditReport(request: NextRequest) {
+async function getAuditReport(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const resourceId = searchParams.get('resourceId')
@@ -281,7 +295,7 @@ export async function getAuditReport(request: NextRequest) {
  * GET /api/compliance/metrics
  * Get compliance metrics
  */
-export async function getMetrics(request: NextRequest) {
+async function getMetrics(request: NextRequest) {
   try {
     const compliance = getComplianceService()
     const metrics = compliance.getComplianceMetrics()
@@ -309,7 +323,7 @@ export async function getMetrics(request: NextRequest) {
  * GET /api/compliance/export
  * Export compliance data
  */
-export async function exportData(request: NextRequest) {
+async function exportData(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const format = (searchParams.get('format') || 'json') as 'json' | 'csv'

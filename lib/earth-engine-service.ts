@@ -111,8 +111,13 @@ export class EarthEngineService {
       return cached
     }
 
-    // Fetch satellite data
+    // Fetch satellite data (environment-gated live GEE / Sentinel Hub REST or synthetic fallback)
     const rawData = await this.fetchSatelliteData(
+      areaOfInterest,
+      startDate,
+      endDate
+    )
+    const liveScene = await this.fetchLiveEarthObservationIfConfigured(
       areaOfInterest,
       startDate,
       endDate
@@ -121,7 +126,7 @@ export class EarthEngineService {
       areaId: rawData.areaId || `area-${Date.now()}`,
       timestamp: rawData.timestamp || new Date().toISOString(),
       analysisDate: rawData.analysisDate || endDate,
-      vegetationIndices: { ndvi: 0, evi: 0, lai: 0, gci: 0, ndbi: 0, ndmi: 0 },
+      vegetationIndices: liveScene?.vegetationIndices || { ndvi: 0, evi: 0, lai: 0, gci: 0, ndbi: 0, ndmi: 0 },
       biomassEstimate: { totalBiomass: 0, carbonContent: 0, sequestrationRate: 0 },
       degradationFlags: [],
       landCoverClassification: { forest: 0, grassland: 0, water: 0, urban: 0, agriculture: 0 },
@@ -132,12 +137,14 @@ export class EarthEngineService {
       ndviTimeSeries: [],
     }
 
-    // Calculate vegetation indices
-    analysis.vegetationIndices = await this.calculateVegetationIndices(
-      areaOfInterest,
-      startDate,
-      endDate
-    )
+    // Calculate vegetation indices (use live scene if retrieved, otherwise synthetic)
+    if (!liveScene?.vegetationIndices) {
+      analysis.vegetationIndices = await this.calculateVegetationIndices(
+        areaOfInterest,
+        startDate,
+        endDate
+      )
+    }
 
     // Estimate biomass
     analysis.biomassEstimate = await this.estimateBiomass(
@@ -183,6 +190,39 @@ export class EarthEngineService {
     this.lastUpdateTime.set(cacheKey, new Date())
 
     return analysis
+  }
+
+  /**
+   * Environment-gated live Google Earth Engine / Copernicus Sentinel Hub REST adapter.
+   * Returns null (triggering synthetic fallback) when USE_LIVE_MRV or credentials are unset.
+   */
+  async fetchLiveEarthObservationIfConfigured(
+    areaOfInterest: AreaOfInterest,
+    startDate: string,
+    endDate: string
+  ): Promise<{ vegetationIndices?: VegetationIndices } | null> {
+    if (process.env.USE_LIVE_MRV !== 'true') return null
+
+    const endpoint = process.env.EARTH_ENGINE_ENDPOINT
+    const token = process.env.SENTINEL_HUB_TOKEN || this.config.apiKey
+    if (!endpoint || !token) return null
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ areaOfInterest, startDate, endDate }),
+      })
+      if (!response.ok) return null
+      const data = await response.json()
+      return data?.vegetationIndices ? { vegetationIndices: data.vegetationIndices } : null
+    } catch (error) {
+      console.warn('Live EO adapter fallback to synthetic simulation:', error)
+      return null
+    }
   }
 
   /**

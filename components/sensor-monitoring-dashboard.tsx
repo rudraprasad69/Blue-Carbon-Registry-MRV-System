@@ -103,8 +103,7 @@ const AlertBadge = ({ count, type }: { count: number; type: 'warning' | 'error' 
 
 const SensorSummaryCard = ({ label, value, unit, icon }: { label: string; value: number; unit: string; icon: string }) => (
   <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4 h-full">
-    <div className="flex justify-between items-start gap-1.5">
-      <div className="flex justify-between items-start gap-2">
+    <div className="flex justify-between items-start gap-2">
       <div className="flex-1 min-w-0">
         <p className="text-slate-400 text-xs sm:text-sm">{label}</p>
         <p className="text-2xl sm:text-3xl font-bold text-white leading-tight">{value.toFixed(1)}</p>
@@ -253,10 +252,8 @@ export function SensorMonitoringDashboard({
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="bg-slate-900 rounded-lg border border-slate-700 p-3 sm:p-4">
-          <div className="bg-slate-900 rounded-lg border border-slate-700 p-4 sm:p-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start gap-2 sm:gap-3">
-            <div className="flex flex-col sm:flex-row justify-between items-start gap-3 sm:gap-4">
+      <div className="bg-slate-900 rounded-lg border border-slate-700 p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start gap-3 sm:gap-4">
           <div className="flex-1 min-w-0">
             <h2 className="text-xl sm:text-2xl font-bold text-white">Sensor Network</h2>
             <p className="text-slate-400 text-xs sm:text-sm mt-1">Real-time IoT monitoring</p>
@@ -361,11 +358,10 @@ export function SensorMonitoringDashboard({
           Last updated: {new Date(reading.timestamp).toLocaleString()} • Auto-refresh: every{' '}
           {(refreshInterval / 1000).toFixed(0)}s
         </p>
-        <p>
-          Offline sensors: {reading.summary.offlineSensorCount} • Active alerts: {reading.summary.alertCount}
-line: {summary.offlineSensorCount}</span>
+        <p className="flex flex-wrap items-center gap-2">
+          <span>Offline sensors: {reading.summary.offlineSensorCount}</span>
           <span className="hidden sm:inline">•</span>
-          <span>Alerts: {summary.alertCount}</span>
+          <span>Active alerts: {reading.summary.alertCount}</span>
         </p>
       </div>
     </div>

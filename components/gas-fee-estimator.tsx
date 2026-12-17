@@ -11,7 +11,7 @@ interface GasFeeEstimatorProps {
 }
 
 export function GasFeeEstimator({ transactionSize = "medium" }: GasFeeEstimatorProps) {
-  const { isRefreshing, lastUpdated, handleRefresh } = useAutoRefresh(5000)
+  const { isRefreshing, lastRefresh: lastUpdated, manualRefresh: handleRefresh } = useAutoRefresh({ interval: 5000 })
 
   const estimateGasCost = (speed: number, transactionSize: string) => {
     const baseCost = (speed * 21000) / 1e9

@@ -17,7 +17,7 @@ interface SatelliteData {
   moisture: number
   temperature: number
   cloudCover: number
-  source: 'sentinal2' | 'landsat8' | 'copernicus'
+  source: 'sentinel2' | 'landsat8' | 'copernicus'
 }
 
 interface DroneData {
@@ -61,6 +61,9 @@ interface BiomassData {
   confidence: number
   dataSource: 'satellite' | 'sar' | 'lidar' | 'field'
   methodology: string
+  soilCarbonTonnes?: number
+  nonCo2DeductionTonnes?: number
+  netRemovals?: number
 }
 
 interface AnomalyAlert {
@@ -187,8 +190,8 @@ class AdvancedMonitoringService {
 
       for (let i = 0; i < pointCount; i++) {
         lidarData.push({
-          x: Math.random() * parameters.radius * 2 - parameters.radius,
-          y: Math.random() * parameters.radius * 2 - parameters.radius,
+          x: Math.random() * parameters.area.radius * 2 - parameters.area.radius,
+          y: Math.random() * parameters.area.radius * 2 - parameters.area.radius,
           z: Math.random() * 100 + 10, // 10-110 meters height
         })
       }

@@ -95,13 +95,13 @@ export function AnomalyAlertPanel({
   const displayed = anomalies.slice(0, maxDisplay)
   const remaining = anomalies.length - maxDisplay
 
-  const severityColor = {
+  const severityColor: Record<'high' | 'medium' | 'low', string> = {
     high: 'bg-red-50 border-red-200 text-red-900',
     medium: 'bg-yellow-50 border-yellow-200 text-yellow-900',
     low: 'bg-blue-50 border-blue-200 text-blue-900',
   }
 
-  const severityIcon = {
+  const severityIcon: Record<'high' | 'medium' | 'low', string> = {
     high: '🚨',
     medium: '⚠️',
     low: 'ℹ️',

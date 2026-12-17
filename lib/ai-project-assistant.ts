@@ -1,8 +1,10 @@
 /**
  * AI Project Assistant Service
  * Intelligent bot for carbon credit project queries, market analysis, and recommendations
- * Features: semantic search, embeddings, RAG (Retrieval Augmented Generation)
+ * Features: semantic search, embeddings, RAG (Retrieval Augmented Generation),
+ * with environment-gated live Gemini LLM inference and local fallback.
  */
+import { GoogleGenerativeAI } from '@google/generative-ai'
 
 interface ProjectData {
   projectId: string
@@ -143,20 +145,34 @@ class AIProjectAssistant {
   }
 
   /**
-   * Calculate semantic similarity between query and knowledge base (simplified)
+   * Calculate semantic similarity between query and knowledge base using TF cosine similarity
    */
   private calculateSimilarity(query: string, text: string): number {
-    const queryWords = query.toLowerCase().split(' ')
-    const textWords = text.toLowerCase().split(' ')
+    const tokenize = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length > 2)
 
-    let matches = 0
-    for (const qWord of queryWords) {
-      if (textWords.some(tWord => tWord.includes(qWord) || qWord.includes(tWord))) {
-        matches++
-      }
+    const qTokens = tokenize(query)
+    const tTokens = tokenize(text)
+    if (qTokens.length === 0 || tTokens.length === 0) return 0
+
+    const qFreq = new Map<string, number>()
+    const tFreq = new Map<string, number>()
+    qTokens.forEach((w) => qFreq.set(w, (qFreq.get(w) || 0) + 1))
+    tTokens.forEach((w) => tFreq.set(w, (tFreq.get(w) || 0) + 1))
+
+    let dot = 0
+    for (const [term, qCount] of qFreq.entries()) {
+      const tCount = tFreq.get(term) || 0
+      dot += qCount * tCount
     }
 
-    return matches / Math.max(queryWords.length, textWords.length)
+    const qMag = Math.sqrt(Array.from(qFreq.values()).reduce((s, v) => s + v * v, 0))
+    const tMag = Math.sqrt(Array.from(tFreq.values()).reduce((s, v) => s + v * v, 0))
+    return qMag === 0 || tMag === 0 ? 0 : dot / (qMag * tMag)
   }
 
   /**
@@ -184,6 +200,38 @@ class AIProjectAssistant {
 
     // Determine query type
     const queryType = this.classifyQuery(query)
+
+    // Optional live Gemini inference when GEMINI_API_KEY is configured
+    const apiKey = process.env.GEMINI_API_KEY
+    if (apiKey) {
+      try {
+        const genAI = new GoogleGenerativeAI(apiKey)
+        const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
+        const prompt = [
+          'You are the Blue Carbon Registry Project & MRV Assistant.',
+          `Query type: ${queryType}`,
+          `Retrieved facts:\n- ${relevantDocs.join('\n- ')}`,
+          projectContext ? `Project context: ${JSON.stringify(projectContext)}` : '',
+          `User query: ${query}`,
+        ]
+          .filter(Boolean)
+          .join('\n\n')
+        const liveResult = await model.generateContent(prompt)
+        const liveText = liveResult.response.text()
+        if (liveText) {
+          return {
+            query,
+            response: liveText,
+            confidence: 0.94,
+            sources: relevantDocs,
+            recommendations: this.getMarketRecommendations(),
+            followUpQuestions: ['Would you like to run the 6-phase MRV verification pipeline?', 'Need a VM0033 compliance export?'],
+          }
+        }
+      } catch (err) {
+        console.warn('Gemini assistant fallback to local RAG:', err)
+      }
+    }
 
     // Generate response based on query type
     let response = ''
@@ -300,7 +348,7 @@ ${relevantDocs.length > 0 ? `Supporting facts: ${relevantDocs[0]}` : ''}`
   /**
    * Analyze specific project
    */
-  private async analyzeProject(query: string, projectContext?: ProjectData, relevantDocs: string[]): Promise<string> {
+  private async analyzeProject(query: string, projectContext?: ProjectData, relevantDocs: string[] = []): Promise<string> {
     if (!projectContext) {
       return 'Please provide project context for detailed analysis.'
     }

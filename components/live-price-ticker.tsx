@@ -78,6 +78,13 @@ export function LivePriceTicker() {
         <div className="flex items-center gap-2">
           <div className={`w-3 h-3 rounded-full ${ws.isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
           <span className="text-sm text-gray-300">{ws.isConnected ? 'Connected' : 'Disconnected'}</span>
+          {(ws.isStale || !ws.isConnected) && (
+            <span className="px-2 py-0.5 rounded text-xs font-medium bg-amber-900/60 text-amber-300 border border-amber-700/70">
+              {ws.reconnectAttempt > 0
+                ? `Stale / Reconnecting (${ws.reconnectAttempt})`
+                : 'Stale Ticker'}
+            </span>
+          )}
           <span className="text-xs text-gray-500 ml-2">(Updates: {updateCount})</span>
         </div>
       </div>

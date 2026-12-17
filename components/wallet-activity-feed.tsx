@@ -10,7 +10,7 @@ import { useAutoRefresh } from "@/hooks/use-auto-refresh"
 export function WalletActivityFeed() {
   const [copiedHash, setCopiedHash] = useState<string | null>(null)
 
-  const { lastUpdated, handleRefresh } = useAutoRefresh(10000)
+  const { lastRefresh: lastUpdated, manualRefresh: handleRefresh } = useAutoRefresh({ interval: 10000 })
 
   const handleCopyHash = (hash: string) => {
     navigator.clipboard.writeText(hash)

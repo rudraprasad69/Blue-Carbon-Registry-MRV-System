@@ -116,7 +116,7 @@ Each page is production-ready with integrated components:
 
 ---
 
-## 🚀 Live API Usage Examples
+## 🚀 Live API Usage 
 
 ### Get Current Price
 ```bash

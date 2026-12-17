@@ -41,7 +41,7 @@ export function DeveloperDashboard({ onBack }: DeveloperDashboardProps) {
       <SubFeatureSelector
         features={subFeatures}
         activeFeature={activeSubFeature}
-        onFeatureChange={setActiveSubFeature}
+        onFeatureChange={(id) => setActiveSubFeature(id as "projects" | "mrv" | "sites")}
         onBack={onBack}
       />
 

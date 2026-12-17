@@ -7,7 +7,7 @@
  * - Connect client: ws://localhost:3001
  */
 
-import { WebSocketServer, WebSocket } from 'ws'
+import WebSocket from 'ws'
 import { getCarbonMarketService } from './carbon-market-service'
 import { getHistoricalService } from './historical-analysis-service'
 
@@ -24,14 +24,15 @@ interface MarketUpdate {
 }
 
 class CarbonRegistryWebSocketServer {
-  private wss: WebSocketServer | null = null
+  private wss: WebSocket.Server | null = null
   private clients: Map<string, ClientSubscription> = new Map()
+  private clientSockets: Map<string, WebSocket> = new Map()
   private updateInterval: NodeJS.Timeout | null = null
   private marketService = getCarbonMarketService()
   private historicalService = getHistoricalService()
 
   constructor(port: number = 3001) {
-    this.wss = new WebSocketServer({ port })
+    this.wss = new WebSocket.Server({ port })
     this.setupServer()
     console.log(`WebSocket server starting on ws://localhost:${port}`)
   }
@@ -50,6 +51,7 @@ class CarbonRegistryWebSocketServer {
       }
 
       this.clients.set(clientId, subscription)
+      this.clientSockets.set(clientId, ws)
 
       // Handle incoming messages
       ws.on('message', (message: string) => {
@@ -66,6 +68,7 @@ class CarbonRegistryWebSocketServer {
       ws.on('close', () => {
         console.log(`Client disconnected: ${clientId}`)
         this.clients.delete(clientId)
+        this.clientSockets.delete(clientId)
       })
 
       // Handle errors
@@ -155,8 +158,8 @@ class CarbonRegistryWebSocketServer {
     })
   }
 
-  private handleGetPrediction(ws: WebSocket, projectId: string, metric: string) {
-    const prediction = this.historicalService.predictTrend(projectId, metric as any, 90)
+  private async handleGetPrediction(ws: WebSocket, projectId: string, metric: string) {
+    const prediction = await this.historicalService.predictTrend(projectId, metric as any, 'PROPHET')
     this.sendToClient(ws, {
       type: 'prediction_data',
       projectId,
@@ -217,6 +220,21 @@ class CarbonRegistryWebSocketServer {
         }
       }
     })
+
+    // Optional Phase 4 Redis Pub/Sub HTTP bridge for multi-instance WebSocket fan-out
+    const redisPubUrl = process.env.REDIS_PUBSUB_HTTP_URL
+    if (redisPubUrl) {
+      fetch(redisPubUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(process.env.REDIS_PUBSUB_TOKEN
+            ? { Authorization: `Bearer ${process.env.REDIS_PUBSUB_TOKEN}` }
+            : {}),
+        },
+        body: JSON.stringify({ channel, message }),
+      }).catch(() => {})
+    }
   }
 
   private sendToClient(ws: WebSocket, message: any) {
@@ -229,11 +247,9 @@ class CarbonRegistryWebSocketServer {
   }
 
   private getClientWebSocket(clientId: string): WebSocket | null {
-    for (const client of this.wss?.clients || []) {
-      if (client.readyState === WebSocket.OPEN) {
-        // In production, maintain a proper mapping
-        return client as WebSocket
-      }
+    const socket = this.clientSockets.get(clientId)
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      return socket
     }
     return null
   }

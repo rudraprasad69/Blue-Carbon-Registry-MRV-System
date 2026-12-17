@@ -130,6 +130,33 @@ class ComplianceService {
         deadline: '2026-03-15',
         responsible: 'Impact Analyst',
         evidence: []
+      },
+      {
+        requirementId: 'req_006',
+        framework: 'VCS',
+        requirement: 'VM0033 Tidal Wetland Soil Organic Carbon & CH4/N2O Flux Accounting',
+        status: 'met',
+        deadline: '2026-12-31',
+        responsible: 'MRV Lead Scientist',
+        evidence: ['VM0033_SOC_Core_Log.csv', 'Salinity_Methane_Flux_Worksheet.xlsx']
+      },
+      {
+        requirementId: 'req_007',
+        framework: 'CDM',
+        requirement: 'ICVCM Core Carbon Principles (CCP) Eligibility & Additionality Attestation',
+        status: 'met',
+        deadline: '2026-12-31',
+        responsible: 'Compliance Officer',
+        evidence: ['ICVCM_CCP_Assessment_2026.pdf']
+      },
+      {
+        requirementId: 'req_008',
+        framework: 'CAR',
+        requirement: 'Paris Agreement Article 6.2 Host-Country Authorization & Corresponding Adjustment',
+        status: 'in-progress',
+        deadline: '2026-09-30',
+        responsible: 'Regulatory Affairs Lead',
+        evidence: ['Host_Country_LOA_Draft.pdf']
       }
     ]
 

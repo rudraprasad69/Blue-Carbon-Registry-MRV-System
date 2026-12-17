@@ -19,6 +19,8 @@ contract CarbonCredit is ERC20, ERC20Burnable, Ownable {
     // Credit tracking
     mapping(uint256 => CreditMetadata) public creditMetadata;
     mapping(uint256 => bool) public retiredCredits;
+    mapping(uint256 => uint256) public retiredAmountByCredit;
+    mapping(uint256 => ProvenanceMetadata) public creditProvenance;
     uint256 private creditCounter;
     
     // Event tracking
@@ -57,6 +59,12 @@ contract CarbonCredit is ERC20, ERC20Burnable, Ownable {
         string methodology; // Verra, Gold Standard, etc
         bool isRetired;
         uint256 totalAmount;
+    }
+
+    struct ProvenanceMetadata {
+        uint16 vintageYear;
+        bool icvcmCcpEligible;
+        string article6Status; // e.g., "CA-Authorized", "Pending-LOA", "Domestic-Only"
     }
     
     constructor() ERC20("Blue Carbon Credit", "BCC") {
@@ -127,16 +135,42 @@ contract CarbonCredit is ERC20, ERC20Burnable, Ownable {
         string memory reason
     ) public {
         require(creditMetadata[creditId].projectOwner != address(0), "Invalid credit ID");
+        require(amount > 0, "Amount must be greater than 0");
         require(balanceOf(msg.sender) >= amount * 10 ** decimals(), "Insufficient balance");
-        
+
         // Burn tokens
         burn(amount * 10 ** decimals());
-        
-        // Mark as retired
-        retiredCredits[creditId] = true;
-        creditMetadata[creditId].isRetired = true;
-        
+
+        // Track cumulative retired amount and mark batch fully retired once exhausted
+        retiredAmountByCredit[creditId] += amount;
+        if (retiredAmountByCredit[creditId] >= creditMetadata[creditId].totalAmount) {
+            retiredCredits[creditId] = true;
+            creditMetadata[creditId].isRetired = true;
+        }
+
         emit CreditRetired(creditId, msg.sender, amount, reason);
+    }
+
+    /**
+     * @dev Attach 2026 provenance metadata (vintage, ICVCM CCP, Article 6 status)
+     */
+    function setCreditProvenance(
+        uint256 creditId,
+        uint16 vintageYear,
+        bool icvcmCcpEligible,
+        string memory article6Status
+    ) external onlyOwner {
+        require(creditMetadata[creditId].projectOwner != address(0), "Invalid credit ID");
+        creditProvenance[creditId] = ProvenanceMetadata({
+            vintageYear: vintageYear,
+            icvcmCcpEligible: icvcmCcpEligible,
+            article6Status: article6Status
+        });
+    }
+
+    function getCreditProvenance(uint256 creditId) external view returns (ProvenanceMetadata memory) {
+        require(creditMetadata[creditId].projectOwner != address(0), "Invalid credit ID");
+        return creditProvenance[creditId];
     }
     
     /**

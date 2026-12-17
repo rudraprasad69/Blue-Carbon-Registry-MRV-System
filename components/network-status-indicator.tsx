@@ -7,7 +7,7 @@ import { mockNetworkStatus } from "@/lib/mock-data"
 import { useAutoRefresh } from "@/hooks/use-auto-refresh"
 
 export function NetworkStatusIndicator() {
-  const { lastUpdated, handleRefresh } = useAutoRefresh(5000)
+  const { lastRefresh: lastUpdated, manualRefresh: handleRefresh } = useAutoRefresh({ interval: 5000 })
 
   const isHealthy = mockNetworkStatus.status === "healthy"
 

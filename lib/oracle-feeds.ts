@@ -1,3 +1,5 @@
+import { ethers } from "ethers"
+
 export interface OracleFeed {
   id: string
   name: string
@@ -78,4 +80,53 @@ export const getOracleHealthStatus = (feeds: OracleFeed[]): { healthy: number; d
     delayed: feeds.filter((f) => f.status === "delayed").length,
     error: feeds.filter((f) => f.status === "error").length,
   }
+}
+
+const AGGREGATOR_V3_ABI = [
+  "function latestRoundData() external view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)",
+  "function decimals() external view returns (uint8)",
+]
+
+/**
+ * Environment-gated live Chainlink AggregatorV3 reader.
+ * Reads on-chain Chainlink price feeds when CHAINLINK_RPC_URL + feed addresses are provided,
+ * falling back seamlessly to `chainlinkOracles`.
+ */
+export async function fetchLiveChainlinkFeeds(rpcUrl?: string): Promise<OracleFeed[]> {
+  const effectiveRpc = rpcUrl || process.env.CHAINLINK_RPC_URL
+  const feedOverrides: Record<string, string | undefined> = {
+    mangrove: process.env.CHAINLINK_MANGROVE_FEED,
+    seagrass: process.env.CHAINLINK_SEAGRASS_FEED,
+    saltmarsh: process.env.CHAINLINK_SALTMARSH_FEED,
+    kelp: process.env.CHAINLINK_KELP_FEED,
+  }
+
+  if (!effectiveRpc || Object.values(feedOverrides).every((v) => !v)) {
+    return chainlinkOracles
+  }
+
+  const provider = new ethers.JsonRpcProvider(effectiveRpc)
+  return Promise.all(
+    chainlinkOracles.map(async (fallback) => {
+      const feedAddress = feedOverrides[fallback.ecosystem]
+      if (!feedAddress) return fallback
+      try {
+        const contract = new ethers.Contract(feedAddress, AGGREGATOR_V3_ABI, provider)
+        const [roundData, dec] = await Promise.all([contract.latestRoundData(), contract.decimals()])
+        const rawAnswer = Number(roundData.answer)
+        const price = rawAnswer / Math.pow(10, Number(dec))
+        const updatedAtMs = Number(roundData.updatedAt) * 1000
+        const dataAge = Math.max(0, Math.round((Date.now() - updatedAtMs) / 60000))
+        return {
+          ...fallback,
+          price: Number(price.toFixed(2)),
+          lastUpdate: new Date(updatedAtMs).toISOString(),
+          dataAge,
+          status: dataAge <= 15 ? ("healthy" as const) : ("delayed" as const),
+        }
+      } catch {
+        return fallback
+      }
+    })
+  )
 }

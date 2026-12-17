@@ -8,6 +8,12 @@ import { getCarbonMarketplaceService } from '@/lib/carbon-marketplace-service'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
+    if (body.action === 'swap') {
+      return executeSwapFromBody(body)
+    }
+    if (body.action === 'settle-trade') {
+      return settleTradeFromBody(body)
+    }
     const {
       type, // 'buy' or 'sell'
       creditType,
@@ -54,7 +60,22 @@ export async function POST(request: NextRequest) {
  * GET /api/marketplace/price
  * Get current market prices
  */
-export async function getMarketPrices(request: NextRequest) {
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const action = searchParams.get('action') || 'price'
+  if (action === 'order-book') return getOrderBook(request)
+  if (action === 'trades') return getTrades(request)
+  if (action === 'liquidity') return getLiquidity(request)
+  if (action === 'order') return getOrder(request)
+  if (action === 'stats') return getMarketplaceStats(request)
+  return getMarketPrices(request)
+}
+
+export async function DELETE(request: NextRequest) {
+  return cancelOrder(request)
+}
+
+async function getMarketPrices(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const creditType = searchParams.get('creditType')
@@ -112,7 +133,7 @@ export async function getMarketPrices(request: NextRequest) {
  * GET /api/marketplace/order-book
  * Get order book for a credit type
  */
-export async function getOrderBook(request: NextRequest) {
+async function getOrderBook(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const creditType = searchParams.get('creditType') || 'renewable'
@@ -152,7 +173,7 @@ export async function getOrderBook(request: NextRequest) {
  * GET /api/marketplace/trades
  * Get recent trades
  */
-export async function getTrades(request: NextRequest) {
+async function getTrades(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const limit = parseInt(searchParams.get('limit') || '50')
@@ -186,7 +207,7 @@ export async function getTrades(request: NextRequest) {
  * GET /api/marketplace/liquidity
  * Get liquidity pool information
  */
-export async function getLiquidity(request: NextRequest) {
+async function getLiquidity(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const creditType = searchParams.get('creditType') || 'renewable'
@@ -224,9 +245,8 @@ export async function getLiquidity(request: NextRequest) {
  * POST /api/marketplace/swap
  * Calculate and execute a swap
  */
-export async function executeSwap(request: NextRequest) {
+async function executeSwapFromBody(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { creditType, inputAmount, isInputBase = true, slippageTolerance = 0.01 } = body
 
     const marketplace = getCarbonMarketplaceService()
@@ -260,9 +280,8 @@ export async function executeSwap(request: NextRequest) {
  * POST /api/marketplace/settle-trade
  * Settle an executed trade
  */
-export async function settleTrade(request: NextRequest) {
+async function settleTradeFromBody(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { tradeId, paymentHash } = body
 
     const marketplace = getCarbonMarketplaceService()
@@ -296,7 +315,7 @@ export async function settleTrade(request: NextRequest) {
  * GET /api/marketplace/order
  * Get order details
  */
-export async function getOrder(request: NextRequest) {
+async function getOrder(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const orderId = searchParams.get('id')
@@ -347,7 +366,7 @@ export async function getOrder(request: NextRequest) {
  * DELETE /api/marketplace/order
  * Cancel an order
  */
-export async function cancelOrder(request: NextRequest) {
+async function cancelOrder(request: NextRequest) {
   try {
     const body = await request.json()
     const { orderId } = body
@@ -379,7 +398,7 @@ export async function cancelOrder(request: NextRequest) {
  * GET /api/marketplace/stats
  * Get marketplace statistics
  */
-export async function getMarketplaceStats(request: NextRequest) {
+async function getMarketplaceStats(request: NextRequest) {
   try {
     const marketplace = getCarbonMarketplaceService()
     const stats = marketplace.getMarketStats()

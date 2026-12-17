@@ -26,7 +26,7 @@ interface TransactionConfirmationTrackerProps {
 }
 
 export function TransactionConfirmationTracker({ transactions, onRefresh }: TransactionConfirmationTrackerProps) {
-  const { lastUpdated, handleRefresh } = useAutoRefresh(3000)
+  const { lastRefresh: lastUpdated, manualRefresh: handleRefresh } = useAutoRefresh({ interval: 3000 })
   const [expandedTx, setExpandedTx] = useState<string | null>(null)
 
   const getProgressPercentage = (confirmations: number, required: number) => {

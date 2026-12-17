@@ -140,9 +140,7 @@ class HistoricalAnalysisService {
    */
   addDataPoint(dataPoint: HistoricalDataPoint) {
     const key = `${dataPoint.projectId}-${dataPoint.metric}`
-    const existing = this.timeSeriesData.get(key) || []
-    existing.push(dataPoint)
-    this.storeTimeSeries(key, [])
+    this.storeTimeSeries(key, [dataPoint])
   }
 
   /**
@@ -367,7 +365,6 @@ class HistoricalAnalysisService {
     for (const [key, dataPoints] of this.timeSeriesData.entries()) {
       if (key.startsWith(projectId)) {
         const filtered = dataPoints.filter((dp) => new Date(dp.timestamp) > cutoffDate)
-.
         deletedPoints += dataPoints.length - filtered.length
         this.timeSeriesData.set(key, filtered)
       }

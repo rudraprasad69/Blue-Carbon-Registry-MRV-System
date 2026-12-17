@@ -41,7 +41,7 @@ export function RegulatorDashboard({ onBack }: RegulatorDashboardProps) {
       <SubFeatureSelector
         features={subFeatures}
         activeFeature={activeSubFeature}
-        onFeatureChange={setActiveSubFeature}
+        onFeatureChange={(id) => setActiveSubFeature(id as "audits" | "violations" | "reports")}
         onBack={onBack}
       />
 

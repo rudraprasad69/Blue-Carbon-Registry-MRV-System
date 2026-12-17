@@ -40,7 +40,7 @@ export function CommunityDashboard({ onBack }: CommunityDashboardProps) {
       <SubFeatureSelector
         features={subFeatures}
         activeFeature={activeSubFeature}
-        onFeatureChange={setActiveSubFeature}
+        onFeatureChange={(id) => setActiveSubFeature(id as "projects" | "field-data" | "benefits")}
         onBack={onBack}
       />
 

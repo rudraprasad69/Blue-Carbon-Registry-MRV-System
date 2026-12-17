@@ -80,10 +80,18 @@ export const BLOCKCHAIN_CONFIG = {
     blockExplorer: 'https://polygonscan.com',
   },
   
-  // Polygon Mumbai Testnet
+  // Polygon Amoy Testnet (active replacement for deprecated Mumbai)
+  amoy: {
+    chainId: 80002,
+    name: 'Polygon Amoy Testnet',
+    rpcUrl: process.env.NEXT_PUBLIC_AMOY_RPC || 'https://rpc-amoy.polygon.technology',
+    blockExplorer: 'https://amoy.polygonscan.com',
+  },
+
+  // Polygon Mumbai Testnet (deprecated legacy reference)
   mumbai: {
     chainId: 80001,
-    name: 'Mumbai Testnet',
+    name: 'Mumbai Testnet (Deprecated)',
     rpcUrl: process.env.NEXT_PUBLIC_MUMBAI_RPC || 'https://rpc-mumbai.maticvigil.com',
     blockExplorer: 'https://mumbai.polygonscan.com',
   },
@@ -102,6 +110,12 @@ export const BLOCKCHAIN_CONFIG = {
 // ============================================================================
 
 export const CONTRACT_ADDRESSES = {
+  amoy: {
+    carbonCredit: process.env.NEXT_PUBLIC_CARBON_CREDIT_AMOY || '0x0000000000000000000000000000000000000000',
+    carbonCreditIssuer: process.env.NEXT_PUBLIC_ISSUER_AMOY || '0x0000000000000000000000000000000000000000',
+    carbonMarketplace: process.env.NEXT_PUBLIC_MARKETPLACE_AMOY || '0x0000000000000000000000000000000000000000',
+    stablecoin: process.env.NEXT_PUBLIC_USDC_AMOY || '0x0000000000000000000000000000000000000000',
+  },
   sepolia: {
     carbonCredit: process.env.NEXT_PUBLIC_CARBON_CREDIT_SEPOLIA || '0x0000000000000000000000000000000000000000',
     carbonCreditIssuer: process.env.NEXT_PUBLIC_ISSUER_SEPOLIA || '0x0000000000000000000000000000000000000000',
@@ -142,16 +156,20 @@ export async function getSigner(provider: ethers.BrowserProvider) {
   }
 }
 
+function isSigner(signerOrProvider: ethers.Signer | ethers.BrowserProvider): signerOrProvider is ethers.Signer {
+  return 'signTransaction' in signerOrProvider || 'sendTransaction' in signerOrProvider
+}
+
 /**
  * Get contract instance
  */
 export function getContract(
   contractAddress: string,
   abi: string[],
-  provider: ethers.JsonRpcProvider | ethers.BrowserProvider,
+  providerOrRunner: ethers.ContractRunner,
   signer?: ethers.Signer
 ) {
-  return new ethers.Contract(contractAddress, abi, signer || provider)
+  return new ethers.Contract(contractAddress, abi, signer || providerOrRunner)
 }
 
 // ============================================================================
@@ -174,11 +192,11 @@ export async function issueCredits(
   }
 ): Promise<ethers.ContractTransactionResponse | null> {
   try {
-    const signer = signerOrProvider instanceof ethers.Signer 
-      ? signerOrProvider 
-      : await getSigner(signerOrProvider as ethers.BrowserProvider)
-    
-    const contract = getContract(contractAddress, CARBON_CREDIT_ABI, signer as ethers.JsonRpcProvider, signer)
+    const signer = isSigner(signerOrProvider)
+      ? signerOrProvider
+      : await getSigner(signerOrProvider)
+
+    const contract = getContract(contractAddress, CARBON_CREDIT_ABI, signer)
     
     const tx = await contract.issueCredits(
       projectData.projectOwner,
@@ -207,11 +225,11 @@ export async function retireCredits(
   reason: string
 ): Promise<ethers.ContractTransactionResponse | null> {
   try {
-    const signer = signerOrProvider instanceof ethers.Signer 
-      ? signerOrProvider 
-      : await getSigner(signerOrProvider as ethers.BrowserProvider)
-    
-    const contract = getContract(contractAddress, CARBON_CREDIT_ABI, signer as ethers.JsonRpcProvider, signer)
+    const signer = isSigner(signerOrProvider)
+      ? signerOrProvider
+      : await getSigner(signerOrProvider)
+
+    const contract = getContract(contractAddress, CARBON_CREDIT_ABI, signer)
     
     const tx = await contract.retireCredits(
       creditId,
@@ -284,11 +302,11 @@ export async function verifyAndIssueCredits(
   }
 ): Promise<ethers.ContractTransactionResponse | null> {
   try {
-    const signer = signerOrProvider instanceof ethers.Signer 
-      ? signerOrProvider 
-      : await getSigner(signerOrProvider as ethers.BrowserProvider)
-    
-    const contract = getContract(issuerAddress, CARBON_CREDIT_ISSUER_ABI, signer as ethers.JsonRpcProvider, signer)
+    const signer = isSigner(signerOrProvider)
+      ? signerOrProvider
+      : await getSigner(signerOrProvider)
+
+    const contract = getContract(issuerAddress, CARBON_CREDIT_ISSUER_ABI, signer)
     
     const tx = await contract.verifyAndIssueCredits(
       projectData.projectId,

@@ -54,6 +54,9 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
   const wsRef = useRef<WebSocket | null>(null)
   const messageListenersRef = useRef<Set<(msg: WebSocketMessage) => void>>(new Set())
   const [isConnected, setIsConnected] = useState(false)
+  const [isStale, setIsStale] = useState(false)
+  const [lastMessageAt, setLastMessageAt] = useState<number | null>(null)
+  const [reconnectAttempt, setReconnectAttempt] = useState(0)
   const [clientId, setClientId] = useState<string | null>(null)
   const reconnectCountRef = useRef(0)
 
@@ -77,7 +80,11 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
           const message: WebSocketMessage = JSON.parse(event.data)
           
           // Extract client ID from connection message
+          setLastMessageAt(Date.now())
+          setIsStale(false)
           if (message.type === 'connection_established') {
+            reconnectCountRef.current = 0
+            setReconnectAttempt(0)
             setClientId(message.clientId)
           }
 
@@ -96,12 +103,16 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
       ws.onclose = () => {
         console.log('WebSocket closed')
         setIsConnected(false)
+        setIsStale(true)
         
-        // Attempt reconnection
+        // Attempt reconnection with exponential jitter backoff (capped at 30s)
         if (reconnectCountRef.current < reconnectAttempts) {
           reconnectCountRef.current++
-          console.log(`Reconnecting... (${reconnectCountRef.current}/${reconnectAttempts})`)
-          setTimeout(connect, reconnectInterval)
+          setReconnectAttempt(reconnectCountRef.current)
+          const jitter = Math.floor(Math.random() * 500)
+          const delay = Math.min(30000, reconnectInterval * Math.pow(2, reconnectCountRef.current - 1)) + jitter
+          console.log(`Reconnecting... (${reconnectCountRef.current}/${reconnectAttempts}) in ${delay}ms`)
+          setTimeout(connect, delay)
         }
       }
 
@@ -224,6 +235,9 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
 
   return {
     isConnected,
+    isStale,
+    lastMessageAt,
+    reconnectAttempt,
     clientId,
     connect,
     disconnect,

@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Sidebar } from "./sidebar"
+import { Menu } from "lucide-react"
+import { Sidebar, type DashboardTab } from "./sidebar"
 import { MarketplaceHeader } from "./marketplace-header"
 import { CreditExplorer } from "./credit-explorer"
 import { Portfolio } from "./portfolio"
@@ -14,14 +15,15 @@ import { ReportingDashboard } from "./reporting-dashboard"
 import { SearchDiscovery } from "./search-discovery"
 import { RefreshIndicator } from "./refresh-indicator"
 import { useAutoRefresh } from "@/hooks/use-auto-refresh"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export function Dashboard() {
-  const [activeTab, setActiveTab] = useState<
-    "marketplace" | "portfolio" | "developer" | "community" | "regulator" | "analytics" | "reporting" | "search"
-  >("marketplace")
+  const [activeTab, setActiveTab] = useState<DashboardTab>("marketplace")
   const [walletConnected, setWalletConnected] = useState(false)
   const [userAddress, setUserAddress] = useState<string | null>(null)
   const [userRole, setUserRole] = useState<"buyer" | "developer" | "community" | "regulator">("buyer")
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const isMobile = useIsMobile()
 
   useEffect(() => {
     if (userRole === "buyer") {
@@ -54,10 +56,32 @@ export function Dashboard() {
         <div className="absolute bottom-[-20%] left-[10%] w-[60%] h-[60%] rounded-full bg-slate-700/5 blur-[150px] animate-pulse-glow" style={{ animationDelay: "1s" }} />
       </div>
       {/* Sidebar */}
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} userRole={userRole} setUserRole={setUserRole} />
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        userRole={userRole}
+        setUserRole={setUserRole}
+        isMobile={isMobile}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
 
       {/* Main Content */}
-      <div className="flex-1 ml-64">
+      <div className={`flex-1 transition-all ${isMobile ? "ml-0" : "ml-64"}`}>
+        {/* Mobile Nav Bar */}
+        {isMobile && (
+          <div className="px-4 py-3 bg-white/80 backdrop-blur border-b border-border flex items-center justify-between sticky top-0 z-30">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="p-2 rounded-lg border border-border hover:bg-muted flex items-center gap-2 text-sm font-medium"
+              aria-label="Open navigation"
+            >
+              <Menu className="w-5 h-5" />
+              <span>Menu</span>
+            </button>
+            <span className="font-bold text-sm text-primary">BlueCarbon Registry</span>
+          </div>
+        )}
         {/* Header */}
         <MarketplaceHeader
           walletConnected={walletConnected}

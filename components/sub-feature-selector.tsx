@@ -4,21 +4,26 @@ import { cn } from "@/lib/utils"
 import { ArrowLeft } from "lucide-react"
 import type React from "react"
 
-interface SubFeature {
-  id: string
+interface SubFeature<T extends string = string> {
+  id: T
   label: string
   icon: React.ComponentType<{ className?: string }>
   description?: string
 }
 
-interface SubFeatureSelectorProps {
-  features: SubFeature[]
-  activeFeature: string
-  onFeatureChange: (featureId: string) => void
+interface SubFeatureSelectorProps<T extends string = string> {
+  features: SubFeature<T>[]
+  activeFeature: T
+  onFeatureChange: (featureId: T) => void
   onBack?: () => void
 }
 
-export function SubFeatureSelector({ features, activeFeature, onFeatureChange, onBack }: SubFeatureSelectorProps) {
+export function SubFeatureSelector<T extends string = string>({
+  features,
+  activeFeature,
+  onFeatureChange,
+  onBack,
+}: SubFeatureSelectorProps<T>) {
   return (
     <div className="space-y-4 mb-8">
       {onBack && (

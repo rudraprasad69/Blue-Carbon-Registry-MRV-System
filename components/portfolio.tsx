@@ -1,5 +1,9 @@
 "use client"
+import { useState } from "react"
+import { Award, Download } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts"
 import { TransactionHistory } from "./transaction-history"
 import { formatINR, formatINRDecimal, convertToINR } from "@/lib/currency-utils"
@@ -40,9 +44,35 @@ const portfolioData = {
 }
 
 export function Portfolio({ userAddress }: PortfolioProps) {
+  const [retiredIds, setRetiredIds] = useState<Record<string, string>>({})
   const totalValue = portfolioData.holdings.reduce((sum, h) => sum + h.value, 0)
   const totalCredits = portfolioData.holdings.reduce((sum, h) => sum + h.quantity, 0)
   const estimatedCO2 = (totalCredits * 3.7).toFixed(0)
+
+  const handleRetireCertificate = (holding: (typeof portfolioData.holdings)[number]) => {
+    const certId = `BCR-CERT-${holding.id}-${Date.now()}`
+    const payload = {
+      certificateId: certId,
+      standard: "Verra VM0033 / ICVCM CCP-Aligned",
+      article6Status: "CA-Authorized",
+      beneficiary: userAddress || "0x0000000000000000000000000000000000000000",
+      projectName: holding.projectName,
+      ecosystem: holding.ecosystem,
+      vintageYear: 2026,
+      retiredCredits: holding.quantity,
+      co2eTonnesOffset: holding.quantity,
+      retiredAt: new Date().toISOString(),
+    }
+    setRetiredIds((prev) => ({ ...prev, [holding.id]: certId }))
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `${certId}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
     <div className="space-y-6">
@@ -123,6 +153,26 @@ export function Portfolio({ userAddress }: PortfolioProps) {
                     <p className="text-muted-foreground mb-1">Purchased</p>
                     <p className="font-medium text-foreground">{new Date(holding.date).toLocaleDateString()}</p>
                   </div>
+                </div>
+                <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-[10px]">VM0033 • ICVCM CCP</Badge>
+                    {retiredIds[holding.id] && (
+                      <Badge className="text-[10px] bg-emerald-500/15 text-emerald-700">
+                        <Award className="w-3 h-3 mr-1" />
+                        Retired ({retiredIds[holding.id].slice(-6)})
+                      </Badge>
+                    )}
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleRetireCertificate(holding)}
+                    className="text-xs h-7"
+                  >
+                    <Download className="w-3 h-3 mr-1.5" />
+                    {retiredIds[holding.id] ? "Download CSRD Proof" : "Retire & Certificate"}
+                  </Button>
                 </div>
               </div>
             ))}

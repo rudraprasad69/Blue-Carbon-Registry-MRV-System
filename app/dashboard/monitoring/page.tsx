@@ -73,15 +73,15 @@ export default function MonitoringPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-cyan-50 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-900 to-slate-900 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            <h1 className="text-4xl font-bold text-white mb-2">
               Advanced Environmental Monitoring
             </h1>
-            <p className="text-gray-600">
+            <p className="text-slate-300">
               Real-time satellite, drone, and IoT sensor data integration
             </p>
           </div>
@@ -90,12 +90,12 @@ export default function MonitoringPage() {
               variant="outline"
               onClick={handleExportReport}
               disabled={isExporting}
-              className="gap-2"
+              className="gap-2 bg-slate-800/80 text-white border-slate-700 hover:bg-slate-700 hover:text-white"
             >
               <Download className="w-4 h-4" />
               {isExporting ? 'Exporting...' : 'Export Report'}
             </Button>
-            <Button className="gap-2 bg-blue-600 hover:bg-blue-700">
+            <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
               <RefreshCw className="w-4 h-4" />
               Refresh Data
             </Button>

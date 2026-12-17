@@ -221,6 +221,53 @@ export function VerificationDashboard({
         </div>
       )}
 
+      {/* Rule-by-Rule Remediation Checklist */}
+      {readiness && (readiness.readinessScore < 80 || (readiness.blockers?.length ?? 0) > 0) && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-amber-950">Verification Gate Remediation Checklist</h3>
+            <span className="text-xs font-medium text-amber-800">
+              Score {readiness.readinessScore.toFixed(0)}% / 80% Required
+            </span>
+          </div>
+          {readiness.criteriaStatus && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              {[
+                { key: 'sufficientDataSources', label: 'Multi-Source Data Coverage (Satellite + IoT)' },
+                { key: 'temporalCoverageAdequate', label: 'Temporal Window Coverage Adequate' },
+                { key: 'qualityThresholdMet', label: 'Data Quality Threshold Met' },
+                { key: 'anomaliesResolved', label: 'Critical Anomalies Resolved' },
+                { key: 'crossSourceValidated', label: 'Cross-Source Validation Passed (<=7d)' },
+              ].map((rule) => {
+                const passed = Boolean(
+                  readiness.criteriaStatus[rule.key as keyof typeof readiness.criteriaStatus]
+                )
+                return (
+                  <div
+                    key={rule.key}
+                    className={`flex items-center justify-between px-3 py-2 rounded border ${
+                      passed
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : 'bg-white border-amber-300 text-amber-900'
+                    }`}
+                  >
+                    <span>{rule.label}</span>
+                    <span className="font-semibold">{passed ? 'PASS' : 'REMEDIATE'}</span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+          {readiness.nextSteps && readiness.nextSteps.length > 0 && (
+            <ul className="space-y-1 text-xs text-amber-900 pt-1">
+              {readiness.nextSteps.map((step, i) => (
+                <li key={i}>• {step}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
       {/* Recommendations */}
       {aggregated?.recommendations && aggregated.recommendations.length > 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">

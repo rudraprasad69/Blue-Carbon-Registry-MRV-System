@@ -15,6 +15,9 @@ contract CarbonMarketplace {
     IERC20 public stablecoin; // USDC or USDT
     address public admin;
     uint256 public platformFeePercent = 2; // 2% platform fee
+    uint8 public stablecoinDecimals = 6; // Default USDC/USDT 6 decimals
+    uint256 public constant MAX_MATCH_ITERATIONS = 100;
+    bool private _locked;
     uint256 public totalVolumeTraded;
     
     // Order tracking
@@ -88,6 +91,18 @@ contract CarbonMarketplace {
         require(msg.sender == admin, "Only admin can call this");
         _;
     }
+
+    modifier nonReentrant() {
+        require(!_locked, "ReentrancyGuard: reentrant call");
+        _locked = true;
+        _;
+        _locked = false;
+    }
+
+    function setStablecoinDecimals(uint8 _decimals) external onlyAdmin {
+        require(_decimals <= 18, "Invalid decimals");
+        stablecoinDecimals = _decimals;
+    }
     
     constructor(
         address _carbonCreditToken,
@@ -108,7 +123,7 @@ contract CarbonMarketplace {
         OrderType orderType,
         uint256 creditAmount,
         uint256 pricePerCredit
-    ) external returns (uint256 orderId) {
+    ) external nonReentrant returns (uint256 orderId) {
         
         require(creditAmount > 0, "Amount must be > 0");
         require(pricePerCredit > 0, "Price must be > 0");
@@ -120,8 +135,9 @@ contract CarbonMarketplace {
                 "Insufficient carbon credits"
             );
         } else {
+            uint256 requiredStablecoin = ((creditAmount * pricePerCredit) * (10 ** stablecoinDecimals)) / (10 ** 18);
             require(
-                stablecoin.balanceOf(msg.sender) >= creditAmount * pricePerCredit,
+                stablecoin.balanceOf(msg.sender) >= requiredStablecoin,
                 "Insufficient stablecoin balance"
             );
         }
@@ -155,9 +171,15 @@ contract CarbonMarketplace {
      */
     function _matchOrders(uint256 newOrderId) internal {
         Order storage newOrder = orders[newOrderId];
-        
-        for (uint256 i = 0; i < orderIdCounter; i++) {
+        uint256 checked = 0;
+
+        for (uint256 i = 0; i < orderIdCounter && checked < MAX_MATCH_ITERATIONS; i++) {
             if (i == newOrderId || orders[i].status != OrderStatus.OPEN) continue;
+            if (orders[i].expiresAt < block.timestamp) {
+                orders[i].status = OrderStatus.CANCELLED;
+                continue;
+            }
+            checked++;
             
             Order storage existingOrder = orders[i];
             
@@ -202,18 +224,53 @@ contract CarbonMarketplace {
             ? amountToMatch 
             : (sellOrder.creditAmount - sellOrder.creditAmountFilled);
         
-        uint256 pricePerCredit = sellers[sellOrderId];
-        uint256 totalCost = amountToMatch * pricePerCredit;
-        uint256 platformFee = (totalCost * platformFeePercent) / 100;
-        uint256 sellerProceeds = totalCost - platformFee;
-        
-        // Transfer stablecoin from buyer to seller
+        uint256 pricePerCredit = sellOrder.pricePerCredit;
+        require(pricePerCredit > 0, "Invalid sell order price");
+
+        uint256 totalCost18 = amountToMatch * pricePerCredit;
+        uint256 totalCostTokenUnits = (totalCost18 * (10 ** stablecoinDecimals)) / (10 ** 18);
+        uint256 platformFee = (totalCostTokenUnits * platformFeePercent) / 100;
+        uint256 sellerProceeds = totalCostTokenUnits - platformFee;
+
+        // Effects before interactions (Checks-Effects-Interactions)
+        buyOrder.creditAmountFilled += amountToMatch;
+        sellOrder.creditAmountFilled += amountToMatch;
+        if (buyOrder.creditAmountFilled == buyOrder.creditAmount) {
+            buyOrder.status = OrderStatus.FILLED;
+        }
+        if (sellOrder.creditAmountFilled == sellOrder.creditAmount) {
+            sellOrder.status = OrderStatus.FILLED;
+        }
+
+        lastPrice = pricePerCredit;
+        if (pricePerCredit > highPrice24h) highPrice24h = pricePerCredit;
+        if (pricePerCredit < lowPrice24h) lowPrice24h = pricePerCredit;
+        totalVolumeTraded += amountToMatch;
+
+        tradeHistory.push(Trade({
+            buyer: buyOrder.user,
+            seller: sellOrder.user,
+            creditAmount: amountToMatch,
+            pricePerCredit: pricePerCredit,
+            totalPrice: totalCost18,
+            timestamp: block.timestamp,
+            buyOrderId: buyOrderId,
+            sellOrderId: sellOrderId
+        }));
+
+        // Interactions
         require(
             stablecoin.transferFrom(buyOrder.user, sellOrder.user, sellerProceeds),
-            "Stablecoin transfer failed"
+            "Stablecoin transfer to seller failed"
         );
-        
-        // Transfer credits from seller to buyer
+
+        if (platformFee > 0) {
+            require(
+                stablecoin.transferFrom(buyOrder.user, admin, platformFee),
+                "Platform fee transfer failed"
+            );
+        }
+
         require(
             carbonCreditToken.transferFrom(
                 sellOrder.user,
@@ -222,30 +279,7 @@ contract CarbonMarketplace {
             ),
             "Carbon credit transfer failed"
         );
-        
-        // Update order fills
-        buyOrder.creditAmountFilled += amountToMatch;
-        sellOrder.creditAmountFilled += amountToMatch;
-        
-        // Update prices
-        lastPrice = pricePerCredit;
-        if (pricePerCredit > highPrice24h) highPrice24h = pricePerCredit;
-        if (pricePerCredit < lowPrice24h) lowPrice24h = pricePerCredit;
-        
-        totalVolumeTraded += amountToMatch;
-        
-        // Record trade
-        tradeHistory.push(Trade({
-            buyer: buyOrder.user,
-            seller: sellOrder.user,
-            creditAmount: amountToMatch,
-            pricePerCredit: pricePerCredit,
-            totalPrice: totalCost,
-            timestamp: block.timestamp,
-            buyOrderId: buyOrderId,
-            sellOrderId: sellOrderId
-        }));
-        
+
         emit OrderFilled(
             buyOrderId,
             buyOrder.user,
@@ -253,22 +287,14 @@ contract CarbonMarketplace {
             amountToMatch,
             pricePerCredit
         );
-        
+
         emit TradeExecuted(
             buyOrder.user,
             sellOrder.user,
             amountToMatch,
-            totalCost,
+            totalCost18,
             block.timestamp
         );
-        
-        // Mark as filled if fully matched
-        if (buyOrder.creditAmountFilled == buyOrder.creditAmount) {
-            buyOrder.status = OrderStatus.FILLED;
-        }
-        if (sellOrder.creditAmountFilled == sellOrder.creditAmount) {
-            sellOrder.status = OrderStatus.FILLED;
-        }
     }
     
     /**
@@ -331,6 +357,4 @@ contract CarbonMarketplace {
         }
         return recent;
     }
-    
-    mapping(uint256 => uint256) sellers; // placeholder for seller mapping
 }

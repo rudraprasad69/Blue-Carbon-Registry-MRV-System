@@ -116,10 +116,11 @@ export class MqttSensorClient {
     if (this.connected) return
 
     try {
-      // In production, use paho-mqtt or mqtt.js library
-      // For now, use WebSocket connection to backend relay
-      const wsUrl = this.config.brokerUrl.replace('mqtt://', 'ws://')
-      const response = await fetch(`${wsUrl}/connect`, {
+      // Use configured HTTP relay if provided; otherwise connect via local Next.js MQTT simulation API
+      const connectEndpoint = process.env.NEXT_PUBLIC_MQTT_RELAY_URL
+        ? `${process.env.NEXT_PUBLIC_MQTT_RELAY_URL}/connect`
+        : '/api/mqtt/connect'
+      const response = await fetch(connectEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

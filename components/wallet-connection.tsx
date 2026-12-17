@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Wallet, ArrowLeft } from "lucide-react"
+import { useAccount } from "wagmi"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { WalletBalanceDisplay } from "./wallet-balance-display"
@@ -35,6 +36,15 @@ export function WalletConnection({ onConnect, onBack }: WalletConnectionProps) {
       id: "coinbase",
     },
   ]
+
+  const { address: liveAddress, isConnected: isLiveConnected } = useAccount()
+
+  useEffect(() => {
+    if (isLiveConnected && liveAddress && !isConnected) {
+      setIsConnected(true)
+      onConnect(liveAddress)
+    }
+  }, [isLiveConnected, liveAddress, isConnected, onConnect])
 
   const handleConnect = (walletId: string) => {
     setIsConnecting(true)

@@ -3,6 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card"
 import {
   ComposedChart,
+  BarChart,
   Bar,
   Line,
   XAxis,

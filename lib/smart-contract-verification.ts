@@ -50,6 +50,15 @@ export interface VerificationPayload {
   // Recommender info
   verifiedBy: string
   verificationMethod: 'automated' | 'manual' | 'hybrid'
+
+  // 2026 Blue Carbon Standards & Provenance Metadata (additive)
+  vintageYear?: number
+  icvcmCcpEligible?: boolean
+  article6Authorized?: boolean
+  correspondingAdjustmentStatus?: 'applied' | 'pending' | 'not-applicable'
+  soilCarbonTonnes?: number
+  nonCo2DeductionTonnes?: number
+  bufferPoolPct?: number
 }
 
 /**

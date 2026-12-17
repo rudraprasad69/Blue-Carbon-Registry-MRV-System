@@ -17,7 +17,7 @@ export function WalletBalanceDisplay({ onRefresh }: WalletBalanceDisplayProps) {
   const [showBalance, setShowBalance] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
 
-  const { lastUpdated } = useAutoRefresh(30000)
+  const { lastRefresh: lastUpdated } = useAutoRefresh({ interval: 30000 })
 
   const handleRefresh = () => {
     setIsRefreshing(true)

@@ -56,23 +56,14 @@ export default function MarketPage() {
         <p className="text-green-300">Buy and sell verified carbon credits in real-time</p>
       </div>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-3 gap-6">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Live Price Ticker */}
-        <div className="col-span-1">
+        <div className="lg:col-span-1">
           <LivePriceTicker />
         </div>
 
         {/* Market Analytics */}
-        <div className="col-span-2">
-          <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-6">
-            <MarketAnalyticsDashboard refreshInterval={15000} showPriceHistory={true} showVolume={true} />
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto grid grid-cols-3 gap-6">
-        {/* Market Analytics */}
-        <div className="col-span-2">
+        <div className="lg:col-span-1">
           <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-6">
             <h2 className="text-2xl font-bold text-white mb-6">Market Analytics</h2>
             <MarketAnalyticsDashboard refreshInterval={15000} showPriceHistory={true} showVolume={true} />

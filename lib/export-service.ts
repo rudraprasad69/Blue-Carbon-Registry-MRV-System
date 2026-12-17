@@ -8,7 +8,8 @@
  * - Excel workbooks
  */
 
-import type { SatelliteAnalysisResult } from '@/lib/earth-engine-service'
+import type { SatelliteAnalysisResult } from './earth-engine-service'
+import { buildBinaryPdfBytes, buildBinaryXlsxBytes, bytesToDataUrl } from './binary-export-encoders'
 
 export interface ExportOptions {
   format: 'pdf' | 'csv' | 'json' | 'excel'
@@ -83,14 +84,49 @@ export class ExportService {
     }
   }
 
+  private buildDefaultMetadata(
+    analysisData: SatelliteAnalysisResult,
+    options: ExportOptions
+  ): ReportMetadata {
+    return {
+      title: `Blue Carbon MRV Verification Report - ${options.projectName || options.projectId}`,
+      generatedAt: new Date().toISOString(),
+      reportPeriod: options.dateRange
+        ? `${options.dateRange.startDate} to ${options.dateRange.endDate}`
+        : 'Last 90 days',
+      projectId: options.projectId,
+      projectName: options.projectName || options.projectId,
+      verificationStatus: 'APPROVED',
+      estimatedCredits: Math.round((analysisData?.biomassEstimate?.carbonContent ?? 0) * 100) / 100,
+      carbonSequestered: Math.round((analysisData?.biomassEstimate?.carbonContent ?? 0) * 100) / 100,
+    }
+  }
+
   /**
    * Export verification data to JSON format
    */
   async exportToJSON(
     analysisData: SatelliteAnalysisResult,
-    metadata: ReportMetadata,
-    options: ExportOptions
+    metadataOrOptions?: ReportMetadata | ExportOptions,
+    maybeOptions?: ExportOptions
   ): Promise<ExportResult> {
+    const options: ExportOptions =
+      maybeOptions ||
+      (metadataOrOptions && 'format' in metadataOrOptions
+        ? metadataOrOptions
+        : {
+            format: 'json',
+            includeCharts: true,
+            includeRecommendations: true,
+            includeSatelliteImages: true,
+            projectId: analysisData?.areaId || 'project-001',
+            projectName: analysisData?.areaId || 'Blue Carbon Project',
+          })
+    const metadata: ReportMetadata =
+      maybeOptions && metadataOrOptions && !('format' in metadataOrOptions)
+        ? metadataOrOptions
+        : this.buildDefaultMetadata(analysisData, options)
+
     try {
       const jsonData = {
         metadata,
@@ -126,31 +162,74 @@ export class ExportService {
   }
 
   /**
-   * Generate PDF report (client-side with jsPDF library)
-   * Returns instructions for PDF generation
+   * Generate PDF-ready verification report (downloadable structured document)
    */
   async exportToPDF(
     analysisData: SatelliteAnalysisResult,
-    metadata: ReportMetadata,
-    options: ExportOptions
+    metadataOrOptions?: ReportMetadata | ExportOptions,
+    maybeOptions?: ExportOptions
   ): Promise<ExportResult> {
-    try {
-      const pdfData = {
-        metadata,
-        analysis: analysisData,
-        options,
-        instructions: 'Use jsPDF library to render this data',
-        timestamp: new Date().toISOString()
-      }
+    const options: ExportOptions =
+      maybeOptions ||
+      (metadataOrOptions && 'format' in metadataOrOptions
+        ? metadataOrOptions
+        : {
+            format: 'pdf',
+            includeCharts: true,
+            includeRecommendations: true,
+            includeSatelliteImages: true,
+            projectId: analysisData?.areaId || 'project-001',
+            projectName: analysisData?.areaId || 'Blue Carbon Project',
+          })
+    const metadata: ReportMetadata =
+      maybeOptions && metadataOrOptions && !('format' in metadataOrOptions)
+        ? metadataOrOptions
+        : this.buildDefaultMetadata(analysisData, options)
 
+    try {
+      const veg = analysisData?.vegetationIndices
+      const bio = analysisData?.biomassEstimate
+      const lc = analysisData?.landCoverClassification
+      const clim = analysisData?.climateData
+      const qual = analysisData?.dataQuality
+
+      const pdfLines = [
+        `Project Name: ${metadata.projectName}`,
+        `Project ID: ${metadata.projectId}`,
+        `Generated: ${metadata.generatedAt}`,
+        `Reporting Period: ${metadata.reportPeriod}`,
+        `Verification Status: ${metadata.verificationStatus}`,
+        `Estimated Carbon Credits: ${metadata.estimatedCredits} BCC`,
+        `Total CO2 Sequestered: ${metadata.carbonSequestered} tCO2e`,
+        '',
+        '--- Vegetation & Radar Indices ---',
+        `NDVI: ${veg?.ndvi?.toFixed(3) ?? '0.000'} | EVI: ${veg?.evi?.toFixed(3) ?? '0.000'} | LAI: ${veg?.lai?.toFixed(2) ?? '0.00'}`,
+        `GCI: ${veg?.gci?.toFixed(3) ?? '0.000'} | NDBI: ${veg?.ndbi?.toFixed(3) ?? '0.000'} | NDMI: ${veg?.ndmi?.toFixed(3) ?? '0.000'}`,
+        '',
+        '--- Biomass & Carbon Accounting (VM0033-Aligned) ---',
+        `Total Biomass: ${bio?.totalBiomass?.toFixed(2) ?? '0.00'} t/ha`,
+        `Carbon Content (0.47x): ${bio?.carbonContent?.toFixed(2) ?? '0.00'} tCO2e/ha`,
+        `Annual Sequestration Rate: ${bio?.sequestrationRate?.toFixed(2) ?? '0.00'} tCO2e/ha/yr`,
+        '',
+        '--- Land Cover & Climate ---',
+        `Forest: ${lc?.forest?.toFixed(1) ?? '0'}% | Grassland: ${lc?.grassland?.toFixed(1) ?? '0'}% | Water: ${lc?.water?.toFixed(1) ?? '0'}%`,
+        `Temp: ${clim?.temperature?.toFixed(1) ?? '0'} C | Precip: ${clim?.precipitation?.toFixed(0) ?? '0'} mm | Moisture: ${clim?.soilMoisture?.toFixed(1) ?? '0'}%`,
+        `Image Quality: ${qual?.imageQuality ?? 'good'} | Cloud Cover: ${qual?.cloudCover?.toFixed(1) ?? '0'}%`,
+        ...(options.includeRecommendations && analysisData?.recommendations?.length
+          ? ['', '--- Recommendations ---', ...analysisData.recommendations.slice(0, 6)]
+          : []),
+      ]
+
+      const pdfBytes = buildBinaryPdfBytes(metadata.title, pdfLines)
       const fileName = `verification_report_${options.projectId}_${Date.now()}.pdf`
 
       const result: ExportResult = {
         success: true,
         format: 'pdf',
         fileName,
-        fileSize: 0, // Size determined after rendering
-        generatedAt: new Date().toISOString()
+        fileSize: pdfBytes.length,
+        generatedAt: new Date().toISOString(),
+        downloadUrl: bytesToDataUrl(pdfBytes, 'application/pdf')
       }
 
       this.cacheExport(fileName, result)
@@ -168,47 +247,52 @@ export class ExportService {
   }
 
   /**
-   * Generate Excel workbook (returns structure for xlsx library)
+   * Generate Excel workbook (multi-sheet XML workbook compatible with Excel)
    */
   async exportToExcel(
     analysisData: SatelliteAnalysisResult,
-    metadata: ReportMetadata,
-    options: ExportOptions
+    metadataOrOptions?: ReportMetadata | ExportOptions,
+    maybeOptions?: ExportOptions
   ): Promise<ExportResult> {
-    try {
-      const workbookData = {
-        sheets: [
-          {
-            name: 'Summary',
-            data: this.generateSummarySheet(metadata, analysisData)
-          },
-          {
-            name: 'Vegetation',
-            data: this.generateVegetationSheet(analysisData)
-          },
-          {
-            name: 'Biomass',
-            data: this.generateBiomassSheet(analysisData)
-          },
-          {
-            name: 'Land Cover',
-            data: this.generateLandcoverSheet(analysisData)
-          },
-          {
-            name: 'Climate Data',
-            data: this.generateClimateSheet(analysisData)
-          }
-        ]
-      }
+    const options: ExportOptions =
+      maybeOptions ||
+      (metadataOrOptions && 'format' in metadataOrOptions
+        ? metadataOrOptions
+        : {
+            format: 'excel',
+            includeCharts: true,
+            includeRecommendations: true,
+            includeSatelliteImages: true,
+            projectId: analysisData?.areaId || 'project-001',
+            projectName: analysisData?.areaId || 'Blue Carbon Project',
+          })
+    const metadata: ReportMetadata =
+      maybeOptions && metadataOrOptions && !('format' in metadataOrOptions)
+        ? metadataOrOptions
+        : this.buildDefaultMetadata(analysisData, options)
 
+    try {
+      const sheets = [
+        { name: 'Summary', data: this.generateSummarySheet(metadata, analysisData) },
+        { name: 'Vegetation', data: this.generateVegetationSheet(analysisData) },
+        { name: 'Biomass', data: this.generateBiomassSheet(analysisData) },
+        { name: 'Land Cover', data: this.generateLandcoverSheet(analysisData) },
+        { name: 'Climate Data', data: this.generateClimateSheet(analysisData) },
+      ]
+
+      const xlsxBytes = buildBinaryXlsxBytes(sheets)
       const fileName = `verification_${options.projectId}_${Date.now()}.xlsx`
 
       const result: ExportResult = {
         success: true,
         format: 'excel',
         fileName,
-        fileSize: 0, // Size determined after rendering
-        generatedAt: new Date().toISOString()
+        fileSize: xlsxBytes.length,
+        generatedAt: new Date().toISOString(),
+        downloadUrl: bytesToDataUrl(
+          xlsxBytes,
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
       }
 
       this.cacheExport(fileName, result)
@@ -377,11 +461,15 @@ export class ExportService {
   }
 
   /**
-   * Create data URL for download
+   * Create data URL for download (works in both browser and Node.js server handlers)
    */
   private createDataUrl(content: string, mimeType: string): string {
-    const blob = new Blob([content], { type: mimeType })
-    return URL.createObjectURL(blob)
+    if (typeof window !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      const blob = new Blob([content], { type: mimeType })
+      return URL.createObjectURL(blob)
+    }
+    const base64 = typeof Buffer !== 'undefined' ? Buffer.from(content, 'utf8').toString('base64') : ''
+    return `data:${mimeType};base64,${base64}`
   }
 
   /**

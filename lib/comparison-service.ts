@@ -88,6 +88,79 @@ class MultiProjectComparisonService {
 
   private constructor() {
     this.initializeBenchmarks()
+    this.initializeSampleProjects()
+  }
+
+  private initializeSampleProjects() {
+    const sampleProjects: ProjectMetrics[] = [
+      {
+        projectId: 'project-001',
+        projectName: 'Sundarbans Mangrove Restoration',
+        location: 'Bangladesh',
+        creditsGenerated: 9200,
+        forestCover: 88,
+        biomassEstimate: 194,
+        carbonSequestered: 44800,
+        verificationStatus: 'APPROVED',
+        lastAnalysisDate: new Date(),
+        teamSize: 18,
+        costPerCredit: 25,
+      },
+      {
+        projectId: 'project-002',
+        projectName: 'Seagrass Meadow Conservation',
+        location: 'Australia',
+        creditsGenerated: 8400,
+        forestCover: 81,
+        biomassEstimate: 158,
+        carbonSequestered: 38200,
+        verificationStatus: 'APPROVED',
+        lastAnalysisDate: new Date(),
+        teamSize: 14,
+        costPerCredit: 18,
+      },
+      {
+        projectId: 'project-003',
+        projectName: 'Atlantic Salt Marsh Protection',
+        location: 'USA',
+        creditsGenerated: 6900,
+        forestCover: 74,
+        biomassEstimate: 136,
+        carbonSequestered: 29400,
+        verificationStatus: 'APPROVED',
+        lastAnalysisDate: new Date(),
+        teamSize: 12,
+        costPerCredit: 22,
+      },
+      {
+        projectId: 'project-004',
+        projectName: 'Mekong Delta Mangrove Expansion',
+        location: 'Vietnam',
+        creditsGenerated: 10400,
+        forestCover: 92,
+        biomassEstimate: 212,
+        carbonSequestered: 51200,
+        verificationStatus: 'APPROVED',
+        lastAnalysisDate: new Date(),
+        teamSize: 22,
+        costPerCredit: 20,
+      },
+      {
+        projectId: 'project-005',
+        projectName: 'Kelp Forest Restoration Initiative',
+        location: 'Norway',
+        creditsGenerated: 5600,
+        forestCover: 69,
+        biomassEstimate: 124,
+        carbonSequestered: 23800,
+        verificationStatus: 'PENDING',
+        lastAnalysisDate: new Date(),
+        teamSize: 10,
+        costPerCredit: 28,
+      },
+    ]
+
+    sampleProjects.forEach((p) => this.addProjectMetrics(p))
   }
 
   static getInstance(): MultiProjectComparisonService {

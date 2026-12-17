@@ -5,20 +5,35 @@ import type { SatelliteAnalysisResult } from '@/lib/earth-engine-service'
 import { getExportService, type ExportOptions, type ReportMetadata } from '@/lib/export-service'
 
 interface AdvancedReportBuilderProps {
-  analysisData: SatelliteAnalysisResult
-  projectId: string
-  projectName: string
+  analysisData?: SatelliteAnalysisResult
+  projectId?: string
+  projectName?: string
   verificationStatus?: 'APPROVED' | 'PENDING' | 'REJECTED'
   estimatedCredits?: number
   onExportComplete?: (fileName: string) => void
 }
 
+const DEFAULT_ANALYSIS_DATA: SatelliteAnalysisResult = {
+  areaId: 'project-001',
+  analysisDate: new Date().toISOString().split('T')[0],
+  timestamp: new Date().toISOString(),
+  vegetationIndices: { ndvi: 0.72, evi: 0.56, lai: 4.4, gci: 1.65, ndbi: -0.24, ndmi: 0.42 },
+  biomassEstimate: { totalBiomass: 245.8, carbonContent: 115.5, sequestrationRate: 18.4 },
+  degradationFlags: [],
+  landCoverClassification: { forest: 74, grassland: 12, water: 9, urban: 2, agriculture: 3 },
+  climateData: { temperature: 27.5, precipitation: 2150, soilMoisture: 68 },
+  dataQuality: { cloudCover: 8.5, shadowCover: 2.1, noDataPercentage: 1.2, imageQuality: 'excellent' },
+  images: [],
+  recommendations: ['Maintain monthly Sentinel-2 & IoT salinity monitoring under VM0033'],
+  ndviTimeSeries: [{ date: new Date().toISOString().split('T')[0], value: 0.72, quality: 95 }],
+}
+
 export function AdvancedReportBuilder({
-  analysisData,
-  projectId,
-  projectName,
-  verificationStatus = 'PENDING',
-  estimatedCredits = 0,
+  analysisData = DEFAULT_ANALYSIS_DATA,
+  projectId = 'project-001',
+  projectName = 'Sundarbans Mangrove Restoration',
+  verificationStatus = 'APPROVED',
+  estimatedCredits = 11550,
   onExportComplete
 }: AdvancedReportBuilderProps) {
   const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'json' | 'excel'>('pdf')

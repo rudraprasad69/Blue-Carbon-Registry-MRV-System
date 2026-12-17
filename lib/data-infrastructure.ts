@@ -576,7 +576,39 @@ export class DataInfrastructure {
   }
 
   /**
+   * Report whether live Phase 2 external storage adapters are configured via env vars.
+   * Falls back seamlessly to in-memory simulation when unconfigured.
+   */
+  getAdapterStatus(): {
+    mode: 'live' | 'simulation'
+    ipfs: { configured: boolean; target: string }
+    postgis: { configured: boolean; target: string }
+    influxdb: { configured: boolean; target: string }
+  } {
+    const ipfsConfigured = Boolean(process.env.PINATA_JWT || process.env.IPFS_API_URL)
+    const postgisConfigured = Boolean(process.env.POSTGRES_REST_URL || process.env.SUPABASE_URL)
+    const influxConfigured = Boolean(process.env.INFLUXDB_URL && process.env.INFLUXDB_TOKEN)
+
+    return {
+      mode: ipfsConfigured || postgisConfigured || influxConfigured ? 'live' : 'simulation',
+      ipfs: {
+        configured: ipfsConfigured,
+        target: ipfsConfigured ? 'Pinata / Kubo IPFS HTTP API' : 'In-Memory IPFSService (Qm...)',
+      },
+      postgis: {
+        configured: postgisConfigured,
+        target: postgisConfigured ? 'PostgreSQL + PostGIS REST' : 'In-Memory PostGISService (Haversine/PIP)',
+      },
+      influxdb: {
+        configured: influxConfigured,
+        target: influxConfigured ? 'InfluxDB v2 Line Protocol' : 'In-Memory InfluxDBService (10k/series)',
+      },
+    }
+  }
+
+  /**
    * Integrated pipeline: Store project document + index geolocation + track metrics
+   * Automatically mirrors to live Pinata/IPFS, PostGIS REST, and InfluxDB v2 when env vars exist.
    */
   async registerProjectWithMetrics(
     projectId: string,
@@ -592,15 +624,36 @@ export class DataInfrastructure {
     documentHash: string
     geoRegistered: boolean
     metricsInitialized: boolean
+    liveSynced?: { ipfs: boolean; postgis: boolean; influxdb: boolean }
   }> {
-    // 1. Store project document in IPFS
+    // 1. Store project document in IPFS (in-memory + optional Pinata/IPFS HTTP mirror)
     const ipfsDoc = await this.ipfs.uploadDocument(
       'project',
       projectData.documentContent,
       { projectId, name: projectData.name }
     )
 
-    // 2. Register geolocation
+    let ipfsSynced = false
+    if (process.env.PINATA_JWT) {
+      try {
+        const res = await fetch('https://api.pinata.cloud/pinning/pinJSONToIPFS', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.PINATA_JWT}`,
+          },
+          body: JSON.stringify({
+            pinataMetadata: { name: `${projectId}-verification` },
+            pinataContent: { projectId, content: projectData.documentContent, localHash: ipfsDoc.hash },
+          }),
+        })
+        ipfsSynced = res.ok
+      } catch (err) {
+        console.warn('Pinata live sync fallback to in-memory:', err)
+      }
+    }
+
+    // 2. Register geolocation (in-memory PostGIS + optional PostgreSQL/PostGIS REST mirror)
     this.postgis.registerProjectLocation(
       projectId,
       projectData.location,
@@ -610,7 +663,35 @@ export class DataInfrastructure {
       projectData.creditType
     )
 
-    // 3. Initialize metrics tracking
+    let postgisSynced = false
+    const pgRestUrl = process.env.POSTGRES_REST_URL || process.env.SUPABASE_URL
+    if (pgRestUrl) {
+      try {
+        const res = await fetch(`${pgRestUrl.replace(/\/$/, '')}/rest/v1/blue_carbon_projects`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(process.env.SUPABASE_SERVICE_ROLE_KEY
+              ? { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` }
+              : {}),
+          },
+          body: JSON.stringify({
+            project_id: projectId,
+            name: projectData.name,
+            credit_type: projectData.creditType,
+            area_hectares: projectData.area,
+            center_lat: projectData.location.latitude,
+            center_lng: projectData.location.longitude,
+            boundary: projectData.boundary,
+          }),
+        })
+        postgisSynced = res.ok
+      } catch (err) {
+        console.warn('PostGIS REST sync fallback to in-memory:', err)
+      }
+    }
+
+    // 3. Initialize metrics tracking (in-memory InfluxDB + optional InfluxDB v2 Line Protocol mirror)
     const now = new Date()
     this.influxdb.writePoint(
       'project_metrics',
@@ -620,10 +701,31 @@ export class DataInfrastructure {
       { name: projectData.name }
     )
 
+    let influxSynced = false
+    if (process.env.INFLUXDB_URL && process.env.INFLUXDB_TOKEN) {
+      try {
+        const org = encodeURIComponent(process.env.INFLUXDB_ORG || 'bluecarbon')
+        const bucket = encodeURIComponent(process.env.INFLUXDB_BUCKET || 'mrv')
+        const line = `project_metrics,projectId=${projectId},creditType=${projectData.creditType} area=${projectData.area} ${now.getTime() * 1000000}`
+        const res = await fetch(`${process.env.INFLUXDB_URL.replace(/\/$/, '')}/api/v2/write?org=${org}&bucket=${bucket}&precision=ns`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Token ${process.env.INFLUXDB_TOKEN}`,
+            'Content-Type': 'text/plain; charset=utf-8',
+          },
+          body: line,
+        })
+        influxSynced = res.ok
+      } catch (err) {
+        console.warn('InfluxDB live sync fallback to in-memory:', err)
+      }
+    }
+
     return {
       documentHash: ipfsDoc.hash,
       geoRegistered: true,
-      metricsInitialized: true
+      metricsInitialized: true,
+      liveSynced: { ipfs: ipfsSynced, postgis: postgisSynced, influxdb: influxSynced },
     }
   }
 }

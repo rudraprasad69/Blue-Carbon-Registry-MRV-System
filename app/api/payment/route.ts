@@ -8,6 +8,9 @@ import { getPaymentSettlementService } from '@/lib/payment-settlement-service'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
+    if (body.action === 'confirm') return confirmPaymentFromBody(body)
+    if (body.action === 'settlement-batch') return processSettlementBatchFromBody(body)
+    if (body.action === 'refund') return refundTransactionFromBody(body)
     const {
       projectId,
       credits,
@@ -72,7 +75,18 @@ export async function POST(request: NextRequest) {
  * GET /api/payment/price-feed
  * Get current stablecoin prices from multiple oracles
  */
-export async function getPriceFeed(request: NextRequest) {
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const action = searchParams.get('action') || 'price-feed'
+  if (action === 'gas-estimate') return getGasEstimate(request)
+  if (action === 'wallet-balance') return getWalletBalance(request)
+  if (action === 'swap-route') return findSwapRoute(request)
+  if (action === 'transaction') return getTransaction(request)
+  if (action === 'stats') return getPaymentStats(request)
+  return getPriceFeed(request)
+}
+
+async function getPriceFeed(request: NextRequest) {
   try {
     const paymentService = getPaymentSettlementService()
     const feed = paymentService.getPriceFeed()
@@ -110,9 +124,8 @@ export async function getPriceFeed(request: NextRequest) {
  * POST /api/payment/confirm
  * Confirm payment after blockchain confirmation
  */
-export async function confirmPayment(request: NextRequest) {
+async function confirmPaymentFromBody(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { transactionId, blockchainHash, confirmations } = body
 
     const paymentService = getPaymentSettlementService()
@@ -151,7 +164,7 @@ export async function confirmPayment(request: NextRequest) {
  * GET /api/payment/gas-estimate
  * Estimate gas fees for different currencies
  */
-export async function getGasEstimate(request: NextRequest) {
+async function getGasEstimate(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const currency = (searchParams.get('currency') || 'USDC') as 'USDC' | 'USDT' | 'ETH'
@@ -178,7 +191,7 @@ export async function getGasEstimate(request: NextRequest) {
  * GET /api/payment/wallet-balance
  * Get stablecoin balance for a wallet
  */
-export async function getWalletBalance(request: NextRequest) {
+async function getWalletBalance(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const walletAddress = searchParams.get('address')
@@ -215,7 +228,7 @@ export async function getWalletBalance(request: NextRequest) {
  * GET /api/payment/swap-route
  * Find best swap route between currencies
  */
-export async function findSwapRoute(request: NextRequest) {
+async function findSwapRoute(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const from = searchParams.get('from') || 'USDC'
@@ -254,7 +267,7 @@ export async function findSwapRoute(request: NextRequest) {
  * GET /api/payment/transaction
  * Get transaction details
  */
-export async function getTransaction(request: NextRequest) {
+async function getTransaction(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const transactionId = searchParams.get('id')
@@ -304,7 +317,7 @@ export async function getTransaction(request: NextRequest) {
  * GET /api/payment/stats
  * Get payment statistics
  */
-export async function getPaymentStats(request: NextRequest) {
+async function getPaymentStats(request: NextRequest) {
   try {
     const paymentService = getPaymentSettlementService()
     const stats = paymentService.getPaymentStats()
@@ -332,9 +345,8 @@ export async function getPaymentStats(request: NextRequest) {
  * POST /api/payment/settlement/batch
  * Process settlement batch
  */
-export async function processSettlementBatch(request: NextRequest) {
+async function processSettlementBatchFromBody(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { batchId } = body
 
     const paymentService = getPaymentSettlementService()
@@ -372,9 +384,8 @@ export async function processSettlementBatch(request: NextRequest) {
  * POST /api/payment/refund
  * Refund a transaction
  */
-export async function refundTransaction(request: NextRequest) {
+async function refundTransactionFromBody(body: Record<string, any>) {
   try {
-    const body = await request.json()
     const { transactionId, reason } = body
 
     const paymentService = getPaymentSettlementService()

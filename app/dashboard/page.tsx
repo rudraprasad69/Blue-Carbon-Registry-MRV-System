@@ -93,7 +93,12 @@ export default function DashboardPage() {
           <TabsContent value="reports" className="space-y-4">
             <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-6">
               <h2 className="text-2xl font-bold text-white mb-6">Export & Reports</h2>
-              <AdvancedReportBuilder />
+              <AdvancedReportBuilder
+                projectId="project-001"
+                projectName="Sundarbans Mangrove Restoration"
+                verificationStatus="APPROVED"
+                estimatedCredits={11550}
+              />
             </div>
           </TabsContent>
         </Tabs>

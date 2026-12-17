@@ -211,7 +211,7 @@ export function MarketplaceTradingDashboard() {
 
         {/* Tabs */}
         <div className="flex gap-2 border-b border-gray-200">
-          {(['orderbook', 'trades', 'charts', 'create'] as const).map(tab => (
+          {(['orderbook', 'trades', 'my-orders', 'charts'] as const).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -221,7 +221,7 @@ export function MarketplaceTradingDashboard() {
                   : 'border-b-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              {tab === 'my-orders' ? 'My Orders' : tab.charAt(0).toUpperCase() + tab.slice(1)}
             </button>
           ))}
         </div>
@@ -261,7 +261,7 @@ export function MarketplaceTradingDashboard() {
                       </div>
                       <div className="flex justify-between items-center text-xs text-gray-600">
                         <span>{order.creator.slice(0, 10)}...</span>
-                        <span>{order.timestamp}</span>
+                        <span>{new Date(order.createdAt).toLocaleTimeString()}</span>
                       </div>
                     </div>
                   ))
@@ -337,9 +337,9 @@ export function MarketplaceTradingDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {RECENT_TRADES.map(trade => (
+                    {trades.map(trade => (
                       <tr key={trade.tradeId} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="px-4 py-3 text-gray-600">{trade.timestamp}</td>
+                        <td className="px-4 py-3 text-gray-600">{new Date(trade.timestamp).toLocaleString()}</td>
                         <td className="px-4 py-3 font-medium text-gray-900">{trade.quantity}</td>
                         <td className="px-4 py-3 text-emerald-600 font-semibold">${trade.price.toFixed(2)}</td>
                         <td className="px-4 py-3 text-gray-900">${(trade.quantity * trade.price).toFixed(2)}</td>
@@ -350,6 +350,70 @@ export function MarketplaceTradingDashboard() {
                   </tbody>
                 </table>
               </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* My Orders Tab */}
+        {activeTab === 'my-orders' && (
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader>
+              <CardTitle className="text-white">My Orders ({myOrders.length})</CardTitle>
+              <p className="text-sm text-slate-400">
+                Active and historical limit orders submitted from your account
+              </p>
+            </CardHeader>
+            <CardContent>
+              {myOrders.length === 0 ? (
+                <div className="text-center py-8 text-slate-400 text-sm">
+                  No orders found for the active trader account. Place a BUY or SELL order from the trade panel to track fills here.
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {myOrders.map((order) => (
+                    <div
+                      key={order.orderId}
+                      className="flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-900 rounded border border-slate-700 text-sm"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2 py-0.5 rounded text-xs font-semibold uppercase ${
+                              order.type === 'buy'
+                                ? 'bg-green-900 text-green-300'
+                                : 'bg-red-900 text-red-300'
+                            }`}
+                          >
+                            {order.type}
+                          </span>
+                          <span className="text-white font-semibold capitalize">
+                            {order.creditType}
+                          </span>
+                          <span className="text-slate-400 text-xs font-mono">
+                            {order.orderId}
+                          </span>
+                        </div>
+                        <div className="text-xs text-slate-400">
+                          Remaining: {order.remainingQuantity.toLocaleString()} / {order.quantity.toLocaleString()} tCO2e @ ${order.pricePerCredit.toFixed(2)} • Created {new Date(order.createdAt).toLocaleString()}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="px-2 py-0.5 rounded text-xs bg-slate-800 text-slate-200 border border-slate-600 uppercase">
+                          {order.status}
+                        </span>
+                        {(order.status === 'open' || order.status === 'partially-filled') && (
+                          <button
+                            onClick={() => cancelOrder(order.orderId)}
+                            className="px-3 py-1 rounded text-xs font-medium bg-red-600/20 text-red-300 border border-red-700 hover:bg-red-600/30 transition"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         )}

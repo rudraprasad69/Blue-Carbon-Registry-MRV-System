@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Web3Provider } from "@/components/web3-provider"
 import { ChatWidget } from "@/components/chat-widget"
 import "./globals.css"
 
@@ -26,8 +27,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className="light">
       <body className={`${inter.className} antialiased bg-background text-foreground`} suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" disableTransitionOnChange storageKey="theme-light-only">
-          {children}
-          <ChatWidget />
+          <Web3Provider>
+            {children}
+            <ChatWidget />
+          </Web3Provider>
         </ThemeProvider>
         <Analytics />
       </body>
