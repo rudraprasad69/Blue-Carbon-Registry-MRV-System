@@ -16,6 +16,7 @@ import { SearchDiscovery } from "./search-discovery"
 import { RefreshIndicator } from "./refresh-indicator"
 import { useAutoRefresh } from "@/hooks/use-auto-refresh"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { SiteFooter } from "./site-footer"
 
 export function Dashboard() {
   const [activeTab, setActiveTab] = useState<DashboardTab>("marketplace")
@@ -61,7 +62,7 @@ export function Dashboard() {
       />
 
       {/* Main Content */}
-      <div className={`flex-1 transition-all ${isMobile ? "ml-0" : "ml-64"}`}>
+      <div className={`flex-1 flex flex-col min-h-screen transition-all ${isMobile ? "ml-0" : "ml-64"}`}>
         {/* Mobile Nav Bar */}
         {isMobile && (
           <div className="px-4 py-3 bg-white/80 backdrop-blur border-b border-border flex items-center justify-between sticky top-0 z-30">
@@ -90,7 +91,7 @@ export function Dashboard() {
         </div>
 
         {/* Content Area */}
-        <main className="w-full px-6 py-5">
+        <main className="w-full px-6 py-5 flex-1">
           {!walletConnected && userRole === "buyer" && (
             <div className="mb-5">
               <WalletConnection
@@ -120,6 +121,8 @@ export function Dashboard() {
           {activeTab === "reporting" && <ReportingDashboard />}
           {activeTab === "search" && <SearchDiscovery />}
         </main>
+
+        <SiteFooter variant="light" />
       </div>
     </div>
   )
