@@ -90,9 +90,9 @@ export function Dashboard() {
         </div>
 
         {/* Content Area */}
-        <main className="p-6 max-w-7xl mx-auto">
+        <main className="w-full px-6 py-5">
           {!walletConnected && userRole === "buyer" && (
-            <div className="mb-6">
+            <div className="mb-5">
               <WalletConnection
                 onConnect={(address) => {
                   setWalletConnected(true)

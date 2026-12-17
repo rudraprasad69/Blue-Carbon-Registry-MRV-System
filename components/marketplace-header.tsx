@@ -70,7 +70,7 @@ export function MarketplaceHeader({ walletConnected, userAddress, onWalletConnec
 
   return (
     <header className="border-b border-slate-200/80 bg-[#FAF8F4]/90 backdrop-blur-md sticky top-0 z-40 shadow-[0_1px_8px_rgba(11,25,44,0.03)]">
-      <div className="px-8 py-3.5 flex items-center justify-between">
+      <div className="px-6 py-3.5 flex items-center justify-between">
         {/* Predictive Search Area */}
         <div className="flex-1 max-w-lg relative" ref={searchRef}>
           <div className="relative group">

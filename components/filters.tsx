@@ -36,16 +36,16 @@ export function Filters({ onChange, onSortChange }: FiltersProps) {
   }
 
   return (
-    <div className="space-y-4 sticky top-24">
+    <div className="space-y-3.5 sticky top-24">
       {/* Sort */}
-      <Card className="border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Sort By</CardTitle>
+      <Card className="border-slate-200/90 bg-white/95 py-4 gap-3">
+        <CardHeader className="pb-0">
+          <CardTitle className="text-sm font-semibold">Sort By</CardTitle>
         </CardHeader>
         <CardContent>
-          <HydrationWrapper fallback={<div className="h-10 bg-muted rounded" />}>
+          <HydrationWrapper fallback={<div className="h-9 bg-muted rounded" />}>
             <Select defaultValue="price-low" onValueChange={(v: any) => onSortChange(v)}>
-              <SelectTrigger className="border-border">
+              <SelectTrigger className="border-slate-200 h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -59,13 +59,13 @@ export function Filters({ onChange, onSortChange }: FiltersProps) {
       </Card>
 
       {/* Price Range */}
-      <Card className="border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Price Range</CardTitle>
+      <Card className="border-slate-200/90 bg-white/95 py-4 gap-3">
+        <CardHeader className="pb-0">
+          <CardTitle className="text-sm font-semibold">Price Range</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           <Slider value={priceRange} onValueChange={handlePriceChange} min={0} max={100} step={5} className="w-full" />
-          <div className="flex justify-between text-sm text-muted-foreground">
+          <div className="flex justify-between text-xs font-mono text-muted-foreground">
             <span>${priceRange[0]}</span>
             <span>${priceRange[1]}</span>
           </div>
@@ -73,11 +73,11 @@ export function Filters({ onChange, onSortChange }: FiltersProps) {
       </Card>
 
       {/* Ecosystem Type */}
-      <Card className="border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Ecosystem Type</CardTitle>
+      <Card className="border-slate-200/90 bg-white/95 py-4 gap-3">
+        <CardHeader className="pb-0">
+          <CardTitle className="text-sm font-semibold">Ecosystem Type</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-2.5">
           {ecosystems.map((eco) => (
             <label key={eco.id} className="flex items-center gap-2 cursor-pointer">
               <Checkbox checked={ecosystem.includes(eco.id)} onCheckedChange={() => handleEcosystemChange(eco.id)} />
@@ -88,9 +88,9 @@ export function Filters({ onChange, onSortChange }: FiltersProps) {
       </Card>
 
       {/* Verification */}
-      <Card className="border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Verification</CardTitle>
+      <Card className="border-slate-200/90 bg-white/95 py-4 gap-3">
+        <CardHeader className="pb-0">
+          <CardTitle className="text-sm font-semibold">Verification</CardTitle>
         </CardHeader>
         <CardContent>
           <label className="flex items-center gap-2 cursor-pointer">

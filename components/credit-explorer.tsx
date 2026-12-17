@@ -82,20 +82,20 @@ export function CreditExplorer({ walletConnected }: CreditExplorerProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <div className="lg:col-span-1">
         <Filters onChange={handleFilterChange} onSortChange={handleSortChange} />
       </div>
 
       <div className="lg:col-span-3">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Available Credits</h2>
-            <p className="text-muted-foreground mt-1">
+            <h2 className="text-xl font-bold text-foreground">Available Credits</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">
               {filteredCredits.length} verified blue carbon credits available for purchase
             </p>
             {isClient && lastUpdated && (
-              <p className="text-xs text-muted-foreground mt-2">
+              <p className="text-xs text-muted-foreground mt-1">
                 Last updated: {lastUpdated.toLocaleTimeString()} (refreshes every 30 seconds)
               </p>
             )}
@@ -103,14 +103,17 @@ export function CreditExplorer({ walletConnected }: CreditExplorerProps) {
         </div>
 
         {walletConnected ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredCredits.map((credit) => (
               <CreditCard key={credit.id} credit={credit} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">Connect your wallet to view and purchase credits</p>
+          <div className="rounded-xl border border-dashed border-slate-300/90 bg-white/75 p-10 flex flex-col items-center justify-center text-center min-h-[260px]">
+            <p className="text-base font-semibold text-foreground mb-1">Wallet Connection Required</p>
+            <p className="text-sm text-muted-foreground max-w-md">
+              Connect your wallet above to view full lot provenance, inspect methodology metadata, and purchase verified blue carbon credits.
+            </p>
           </div>
         )}
       </div>

@@ -56,7 +56,7 @@ export function AccountTypeSelector({ userRole, setUserRole }: AccountTypeSelect
         <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">Account Type</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-col gap-1.5">
         {accountTypes.map((type) => {
           const Icon = type.icon
           const isActive = userRole === type.id
@@ -67,16 +67,16 @@ export function AccountTypeSelector({ userRole, setUserRole }: AccountTypeSelect
               onClick={() => setUserRole(type.id)}
               title={type.description}
               className={cn(
-                "group relative rounded-xl border transition-colors duration-150",
-                "px-2.5 py-2 text-left flex items-center gap-2",
+                "group relative rounded-lg border transition-colors duration-150",
+                "px-2.5 py-1.5 text-left flex items-center gap-2.5 w-full",
                 isActive
                   ? "border-primary/80 bg-primary/[0.07] shadow-2xs"
-                  : "border-slate-200/90 bg-white/85 hover:border-slate-300 hover:bg-white",
+                  : "border-slate-200/80 bg-white/85 hover:border-slate-300 hover:bg-white",
               )}
             >
               <div
                 className={cn(
-                  "shrink-0 p-1.5 rounded-lg transition-colors",
+                  "shrink-0 p-1.5 rounded-md transition-colors",
                   isActive
                     ? "bg-primary text-primary-foreground"
                     : "bg-slate-100 text-slate-600 group-hover:bg-slate-200/70 group-hover:text-primary",
@@ -87,7 +87,7 @@ export function AccountTypeSelector({ userRole, setUserRole }: AccountTypeSelect
 
               <span
                 className={cn(
-                  "text-xs font-semibold transition-colors truncate flex-1",
+                  "text-xs font-semibold transition-colors flex-1",
                   isActive ? "text-primary" : "text-foreground",
                 )}
               >
@@ -95,7 +95,7 @@ export function AccountTypeSelector({ userRole, setUserRole }: AccountTypeSelect
               </span>
 
               {isActive && (
-                <Check className="w-3 h-3 text-secondary shrink-0" />
+                <Check className="w-3.5 h-3.5 text-secondary shrink-0" />
               )}
             </button>
           )
