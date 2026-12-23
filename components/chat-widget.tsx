@@ -69,9 +69,9 @@ export function ChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
+    <div className="fixed bottom-20 right-4 sm:bottom-20 sm:right-6 z-50">
       {open && (
-        <div className="w-[350px] max-w-[calc(100vw-2rem)] h-[460px] sm:h-[500px] max-h-[calc(100vh-6rem)] mb-4 sm:mb-6 bg-white/90 backdrop-blur-2xl border border-white/50 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] flex flex-col overflow-hidden animate-fade-in origin-bottom-right">
+        <div className="w-[350px] max-w-[calc(100vw-2rem)] h-[440px] sm:h-[480px] max-h-[calc(100vh-8rem)] mb-4 bg-white/90 backdrop-blur-2xl border border-white/50 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] flex flex-col overflow-hidden animate-fade-in origin-bottom-right">
           <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-primary to-slate-800 text-primary-foreground border-b border-primary/20">
             <span className="font-semibold text-lg flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-secondary" /> Registry Assistant

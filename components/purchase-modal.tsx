@@ -66,9 +66,10 @@ export function PurchaseModal({ credit, open, onOpenChange }: PurchaseModalProps
                 <Input
                   id="quantity"
                   type="number"
-                  min="1"
+                  min={1}
+                  max={credit.availableCredits}
                   value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Number.parseInt(e.target.value) || 1))}
+                  onChange={(e) => setQuantity(Math.min(credit.availableCredits, Math.max(1, Number.parseInt(e.target.value) || 1)))}
                   className="text-center font-mono h-9"
                 />
                 <Button

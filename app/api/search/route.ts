@@ -4,6 +4,12 @@ const SEARCH_DATABASE = [
   { id: "1", title: "Project: Global Mangrove Alliance", category: "Projects", description: "Sourced in Indonesia, restoring 1,000 hectares.", url: "/dashboard" },
   { id: "2", title: "Project: Atlantic Seagrass Beds", category: "Projects", description: "Blue Carbon sequestration tracking in Florida.", url: "/dashboard" },
   { id: "3", title: "Project: Tropical Kelp Forest", category: "Projects", description: "Deep water carbon capture initiative.", url: "/dashboard" },
+  { id: "12", title: "Sundarbans Mangrove Restoration", category: "Projects", description: "Coastal mangrove restoration in Bangladesh (VM0033 • ICVCM CCP).", url: "/dashboard/monitoring" },
+  { id: "13", title: "Seagrass Meadow Conservation", category: "Projects", description: "Verified seagrass blue carbon project in Australia.", url: "/dashboard/satellite-imagery" },
+  { id: "14", title: "Atlantic Salt Marsh Protection", category: "Projects", description: "Salt marsh carbon sequestration & biodiversity conservation.", url: "/dashboard" },
+  { id: "15", title: "Mekong Delta Mangrove Expansion", category: "Projects", description: "Estuarine mangrove rehabilitation and community MRV.", url: "/analytics" },
+  { id: "16", title: "Mediterranean Seagrass Recovery", category: "Projects", description: "Posidonia oceanica meadow monitoring and credits.", url: "/dashboard" },
+  { id: "17", title: "Kelp Forest Restoration Initiative", category: "Projects", description: "Marine macroalgae carbon capture in temperate waters.", url: "/market" },
   
   { id: "4", title: "Marketplace Trading Board", category: "Pages", description: "Trade ERC-20 tokenized carbon credits.", url: "/market" },
   { id: "5", title: "MRV Analytics Dashboard", category: "Pages", description: "View real-time satellite imagery and drone LiDAR data.", url: "/analytics" },
