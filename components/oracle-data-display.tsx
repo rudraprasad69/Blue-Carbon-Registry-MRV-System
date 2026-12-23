@@ -51,7 +51,7 @@ export function OracleDataDisplay() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                 <div>
                   <p className="text-muted-foreground">Confidence</p>
                   <p className="font-semibold text-foreground">{oracle.confidence}%</p>

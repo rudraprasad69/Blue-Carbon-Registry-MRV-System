@@ -99,8 +99,8 @@ export function LivePriceTicker() {
     <div className="space-y-4">
       {/* Connection Status */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-bold text-white whitespace-nowrap">Live Market Data</h2>
-        <div className="flex items-center gap-2 whitespace-nowrap">
+        <h2 className="text-lg sm:text-xl font-bold text-white">Live Market Data</h2>
+        <div className="flex flex-wrap items-center gap-2">
           <div
             className={`w-2.5 h-2.5 rounded-full shrink-0 ${
               ws.isConnected || realtime.isConnected ? 'bg-green-500' : 'bg-amber-500'
@@ -126,12 +126,12 @@ export function LivePriceTicker() {
 
       {/* Main Price Display */}
       {price ? (
-        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-6 space-y-4">
+        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-4 sm:p-6 space-y-4">
           {/* Primary Price in USD */}
           <div className="space-y-2">
             <p className="text-green-300 text-sm font-medium">Current Price (USD)</p>
-            <div className="flex items-baseline gap-4">
-              <p className="text-5xl font-bold text-white">${price.priceUSD.toFixed(2)}</p>
+            <div className="flex flex-wrap items-baseline gap-3 sm:gap-4">
+              <p className="text-3xl sm:text-5xl font-bold text-white">${price.priceUSD.toFixed(2)}</p>
               <div className={`${getPriceChangeColor(price.change24h)} flex items-center gap-1`}>
                 <span className="text-2xl">
                   {price.change24h >= 0 ? '▲' : '▼'}
@@ -164,9 +164,9 @@ export function LivePriceTicker() {
 
       {/* Market Metrics */}
       {metrics ? (
-        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-6">
+        <div className="bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-lg p-4 sm:p-6">
           <h3 className="text-lg font-bold text-white mb-4">Market Metrics</h3>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="bg-slate-900/40 border border-green-500/10 rounded p-3">
               <p className="text-green-300 text-xs font-medium mb-1">Total Volume</p>
               <p className="text-lg font-bold text-white">{(metrics.totalVolume / 1000).toFixed(1)}K</p>

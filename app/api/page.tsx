@@ -54,11 +54,11 @@ export default function ApiDocumentationPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-900 to-slate-900 text-slate-100"><div className="container mx-auto py-10 px-6 space-y-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-900 to-slate-900 text-slate-100"><div className="container mx-auto py-6 sm:py-10 px-4 sm:px-6 space-y-6 sm:space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight mb-2">API Documentation</h1>
-          <p className="text-base text-emerald-200/80">
+          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">API Documentation</h1>
+          <p className="text-sm sm:text-base text-emerald-200/80">
             Welcome to the Blue Carbon Registry MRV System API reference. Here you can find a list of all available REST API endpoints to integrate with our backend services.
           </p>
         </div>

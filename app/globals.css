@@ -47,6 +47,8 @@
     color-scheme: light;
     background-color: hsl(42 30% 97%);
     color: hsl(214 45% 13%);
+    max-width: 100%;
+    overflow-x: hidden;
   }
 
   * {
@@ -56,6 +58,18 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
   }
 
   code,

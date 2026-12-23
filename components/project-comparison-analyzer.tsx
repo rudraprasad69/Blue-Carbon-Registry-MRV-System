@@ -173,7 +173,7 @@ export function ProjectComparisonAnalyzer({
 
         {/* Statistics */}
         <div className="mt-6 pt-6 border-t border-slate-700">
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
               <p className="text-slate-400 text-xs mb-1">Average</p>
               <p className="text-white font-semibold">

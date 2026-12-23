@@ -52,7 +52,7 @@ export function GasFeeEstimator({ transactionSize = "medium" }: GasFeeEstimatorP
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {Object.entries(mockNetworkStatus.gasPrice).map(([speed, price]) => (
               <div key={speed} className="p-3 rounded-lg border border-border hover:border-accent/50 transition-colors">
                 <div className="flex items-center justify-between mb-2">

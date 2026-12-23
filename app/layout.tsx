@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -18,6 +18,11 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 })
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+}
+
 export const metadata: Metadata = {
   title: "BlueCarbon Registry",
   description: "Trade verified blue carbon credits on the decentralized marketplace",
@@ -34,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className="light">
-      <body className={`${plusJakarta.className} ${plusJakarta.variable} ${jetbrainsMono.variable} antialiased bg-background text-foreground`} suppressHydrationWarning>
+      <body className={`${plusJakarta.className} ${plusJakarta.variable} ${jetbrainsMono.variable} antialiased bg-background text-foreground overflow-x-hidden`} suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" disableTransitionOnChange storageKey="theme-light-only">
           <Web3Provider>
             {children}

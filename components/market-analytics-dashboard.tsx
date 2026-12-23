@@ -213,7 +213,7 @@ export function MarketAnalyticsDashboard({
           </div>
 
           {/* Price range info */}
-          <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-700">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-6 pt-6 border-t border-slate-700">
             <div>
               <p className="text-slate-400 text-xs mb-1">Min</p>
               <p className="text-white font-semibold">

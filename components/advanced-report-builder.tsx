@@ -181,7 +181,7 @@ export function AdvancedReportBuilder({
       </div>
 
       {/* Report Summary */}
-      <div className="grid grid-cols-2 gap-4 text-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
         <div className="bg-linear-to-br from-slate-800 to-slate-900 rounded p-3 border border-slate-700">
           <p className="text-slate-500 text-xs mb-1">📍 Project</p>
           <p className="text-white font-semibold truncate text-sm">{projectName}</p>

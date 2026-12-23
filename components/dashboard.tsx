@@ -64,7 +64,7 @@ export function Dashboard() {
       />
 
       {/* Main Content */}
-      <div className={`flex-1 flex flex-col min-h-screen transition-all ${isMobile ? "ml-0" : "ml-64"}`}>
+      <div className={`flex-1 min-w-0 flex flex-col min-h-screen transition-all ${isMobile ? "ml-0" : "ml-64"}`}>
         {/* Mobile Nav Bar */}
         {isMobile && (
           <div className="px-4 py-3 bg-white/80 backdrop-blur border-b border-border flex items-center justify-between sticky top-0 z-30">
@@ -88,7 +88,7 @@ export function Dashboard() {
         />
 
         {/* Refresh Indicator */}
-        <div className="px-6 pt-2.5 pb-2 bg-background/90 border-b border-border">
+        <div className="px-4 sm:px-6 pt-2.5 pb-2 bg-background/90 border-b border-border">
           <RefreshIndicator
             lastRefresh={realtime.lastUpdated || lastRefresh}
             isRefreshing={isRefreshing}
@@ -102,7 +102,7 @@ export function Dashboard() {
         </div>
 
         {/* Content Area */}
-        <main className="w-full px-6 py-5 flex-1">
+        <main className="w-full px-4 sm:px-6 py-4 sm:py-5 flex-1">
           {!walletConnected && userRole === "buyer" && (
             <div className="mb-5">
               <WalletConnection

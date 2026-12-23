@@ -70,9 +70,9 @@ export function MarketplaceHeader({ walletConnected, userAddress, onWalletConnec
 
   return (
     <header className="border-b border-slate-200/80 bg-[#FAF8F4]/90 backdrop-blur-md sticky top-0 z-40 shadow-[0_1px_8px_rgba(11,25,44,0.03)]">
-      <div className="px-6 py-3.5 flex items-center justify-between">
+      <div className="px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4">
         {/* Predictive Search Area */}
-        <div className="flex-1 max-w-lg relative" ref={searchRef}>
+        <div className="w-full sm:w-auto sm:flex-1 sm:max-w-lg min-w-0 relative order-2 sm:order-1" ref={searchRef}>
           <div className="relative group">
             {isSearching ? (
               <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary animate-spin" />
@@ -136,22 +136,22 @@ export function MarketplaceHeader({ walletConnected, userAddress, onWalletConnec
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-5 ml-8">
+        <div className="flex items-center justify-end gap-2 sm:gap-4 ml-auto sm:ml-6 order-1 sm:order-2 flex-shrink-0">
           <NotificationsPanel />
 
-          <div className="h-6 w-px bg-slate-300/60 mx-1 flex-shrink-0" /> {/* Divider */}
+          <div className="hidden sm:block h-6 w-px bg-slate-300/60 mx-1 flex-shrink-0" /> {/* Divider */}
 
           {walletConnected ? (
-            <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-primary/[0.06] border border-primary/20 shadow-2xs cursor-default">
-              <span className="inline-flex rounded-full h-2 w-2 bg-emerald-600" />
-              <span className="text-sm font-mono font-medium tracking-wide text-primary">
+            <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/[0.06] border border-primary/20 shadow-2xs cursor-default">
+              <span className="inline-flex rounded-full h-2 w-2 bg-emerald-600 flex-shrink-0" />
+              <span className="text-xs sm:text-sm font-mono font-medium tracking-wide text-primary whitespace-nowrap">
                 {userAddress?.slice(0, 6)}...{userAddress?.slice(-4)}
               </span>
             </div>
           ) : (
             <Button
               onClick={() => onWalletConnect(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 rounded-full shadow-xs transition-colors duration-150"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs sm:text-sm px-3.5 sm:px-5 h-9 sm:h-10 rounded-full shadow-xs transition-colors duration-150 whitespace-nowrap"
             >
               Connect Wallet
             </Button>

@@ -50,24 +50,24 @@ export default function MarketPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-900 to-slate-900 p-6 space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-900 to-slate-900 p-4 sm:p-6 space-y-6">
       {/* Header */}
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold text-white mb-2">Carbon Credit Market</h1>
-          <p className="text-green-300">Buy and sell verified carbon credits in real-time</p>
+          <h1 className="text-2xl sm:text-4xl font-bold text-white mb-2">Carbon Credit Market</h1>
+          <p className="text-sm sm:text-base text-green-300">Buy and sell verified carbon credits in real-time</p>
         </div>
         <BackToHomeButton />
       </div>
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Live Price Ticker */}
-        <div className="lg:col-span-7 bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-xl p-6">
+        <div className="lg:col-span-7 min-w-0 bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-xl p-4 sm:p-6">
           <LivePriceTicker />
         </div>
 
         {/* Order Form */}
-        <div className="lg:col-span-5 bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-xl p-6 h-fit">
+        <div className="lg:col-span-5 min-w-0 bg-slate-800/40 backdrop-blur border border-green-500/20 rounded-xl p-4 sm:p-6 h-fit">
           <h2 className="text-xl font-bold text-white mb-4">Place Order</h2>
           <div className="space-y-4">
             <div>

@@ -49,7 +49,7 @@ export function LiquidityPoolManager() {
                 <Badge className="bg-green-500/20 text-green-700 border-0">{pool.apy}% APY</Badge>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                 <div>
                   <p className="text-xs text-muted-foreground">TVL</p>
                   <p className="font-semibold text-primary">${(pool.tvl / 1000000).toFixed(2)}M</p>

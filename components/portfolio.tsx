@@ -131,14 +131,14 @@ export function Portfolio({ userAddress }: PortfolioProps) {
                 key={holding.id}
                 className="p-4 rounded-lg border border-border hover:border-accent/50 transition-colors"
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                  <div className="min-w-0">
                     <h3 className="font-semibold text-foreground">{holding.projectName}</h3>
                     <p className="text-sm text-muted-foreground">{holding.ecosystem}</p>
                   </div>
-                  <span className="font-bold text-primary">{formatINR(convertToINR(holding.value))}</span>
+                  <span className="font-bold text-primary whitespace-nowrap">{formatINR(convertToINR(holding.value))}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-4 text-sm">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground mb-1">Quantity</p>
                     <p className="font-medium text-foreground">{holding.quantity}</p>
@@ -154,7 +154,7 @@ export function Portfolio({ userAddress }: PortfolioProps) {
                     <p className="font-medium text-foreground">{new Date(holding.date).toLocaleDateString()}</p>
                   </div>
                 </div>
-                <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
+                <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Badge variant="outline" className="text-[10px]">VM0033 • ICVCM CCP</Badge>
                     {retiredIds[holding.id] && (

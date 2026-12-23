@@ -175,7 +175,7 @@ export function AdvancedMonitoringDashboard({ projectId }: { projectId: string }
       )}
 
       {/* Monitoring Tabs */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
         <button
           onClick={() => setActiveTab('satellite')}
           className={`p-3 rounded-lg border-2 transition-all ${activeTab === 'satellite' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}

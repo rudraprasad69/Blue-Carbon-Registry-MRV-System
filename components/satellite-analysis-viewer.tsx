@@ -96,10 +96,10 @@ const BiomassDisplay = ({ biomass }: { biomass: NonNullable<SatelliteAnalysisRes
     <div className="flex items-center justify-between mb-6">
       <div>
         <p className="text-slate-400 text-sm">🌳 Total Biomass</p>
-        <p className="text-4xl font-bold text-white">{biomass.totalBiomass.toFixed(1)}</p>
+        <p className="text-3xl sm:text-4xl font-bold text-white">{biomass.totalBiomass.toFixed(1)}</p>
         <p className="text-slate-500 text-sm">tons per hectare</p>
       </div>
-      <div className="text-5xl">🌲</div>
+      <div className="text-4xl sm:text-5xl">🌲</div>
     </div>
 
     <div className="space-y-4">

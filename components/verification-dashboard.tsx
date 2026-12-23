@@ -122,7 +122,7 @@ export function VerificationDashboard({
       </div>
 
       {/* Status Overview */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatusCard
           label="Carbon Sequestered"
           value={`${carbon?.totalSequestered.toFixed(1) || '-'} tons`}
@@ -171,7 +171,7 @@ export function VerificationDashboard({
       </div>
 
       {/* Data Quality Breakdown */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <QualityMetric
           label="Satellite Quality"
           value={aggregated?.dataQualityMetrics.satelliteQuality || 0}
@@ -290,7 +290,7 @@ export function VerificationDashboard({
       {result.phases.contractVerification && (
         <div className="bg-linear-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg p-4">
           <h3 className="font-semibold text-purple-900">⛓️ Blockchain Status</h3>
-          <div className="mt-3 grid grid-cols-2 gap-4">
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <p className="text-xs text-purple-700">Status</p>
               <p className="text-lg font-bold text-purple-900">

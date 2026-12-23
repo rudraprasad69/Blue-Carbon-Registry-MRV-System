@@ -186,7 +186,7 @@ export function VerificationReadinessGauge({
       <div className="mb-6">
         <div className="flex items-end gap-4">
           <div>
-            <div className="text-4xl font-bold text-purple-900">
+            <div className="text-3xl sm:text-4xl font-bold text-purple-900">
               {readiness.readinessScore.toFixed(0)}%
             </div>
             <div className="text-sm text-purple-700 mt-1">
@@ -271,7 +271,7 @@ export function CarbonSequestrationDisplay({
         </div>
 
         {/* Annualized Rate */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-white rounded-lg p-4 border border-green-100">
             <p className="text-xs text-gray-600">Annualized Rate</p>
             <p className="text-xl font-bold text-green-900">

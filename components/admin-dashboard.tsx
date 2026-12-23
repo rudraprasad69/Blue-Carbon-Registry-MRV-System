@@ -202,15 +202,15 @@ function OverviewTab({ metrics }: { metrics: SystemMetrics }) {
 function UsersTab({ users, onRefresh }: { users: User[]; onRefresh: () => void }) {
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <h3 className="text-lg font-semibold text-white">User Management</h3>
-        <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
+        <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium whitespace-nowrap">
           + Add User
         </button>
       </div>
 
-      <div className="bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="bg-slate-900 border border-slate-700 rounded-lg overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-slate-800 border-b border-slate-700">
             <tr>
               <th className="px-6 py-3 text-left font-semibold text-slate-300">Email</th>
@@ -291,7 +291,7 @@ function ProjectsTab({ projects, onRefresh }: { projects: Project[]; onRefresh: 
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <p className="text-slate-500 text-xs">Status</p>
                 <p className="text-white font-semibold capitalize">{project.status}</p>
@@ -329,8 +329,8 @@ function AuditTab() {
     <div className="space-y-4">
       <h3 className="text-lg font-semibold text-white">Audit Logs</h3>
 
-      <div className="bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="bg-slate-900 border border-slate-700 rounded-lg overflow-x-auto">
+        <table className="w-full min-w-[600px] text-sm">
           <thead className="bg-slate-800 border-b border-slate-700">
             <tr>
               <th className="px-6 py-3 text-left font-semibold text-slate-300">Timestamp</th>

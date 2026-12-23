@@ -45,7 +45,7 @@ const OrderBook = () => {
             Loading order book...
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <div className="flex justify-between text-xs text-gray-400 mb-2">
                 <span>Price (USDC)</span>

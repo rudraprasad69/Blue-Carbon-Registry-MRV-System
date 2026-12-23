@@ -132,7 +132,7 @@ export function Sidebar({
           aria-hidden="true"
         />
       )}
-      <aside className="fixed left-0 top-0 h-screen w-64 border-r border-slate-200/80 bg-[#FBF9F5]/95 backdrop-blur-md shadow-[1px_0_12px_rgba(11,25,44,0.03)] flex flex-col z-40">
+      <aside className="fixed left-0 top-0 h-screen w-64 max-w-[85vw] border-r border-slate-200/80 bg-[#FBF9F5]/95 backdrop-blur-md shadow-[1px_0_12px_rgba(11,25,44,0.03)] flex flex-col z-40">
         {/* Header with Logo */}
         <div className="px-4 py-3.5 border-b border-slate-200/70 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">

@@ -58,7 +58,7 @@ export function SearchResults({ results }: { results: Credit[] }) {
             </div>
 
             {/* Key Metrics */}
-            <div className="grid grid-cols-3 gap-3 bg-muted/30 rounded-lg p-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-muted/30 rounded-lg p-3">
               <div>
                 <p className="text-xs text-muted-foreground">Price</p>
                 <p className="font-bold text-lg text-primary">${credit.price}</p>
