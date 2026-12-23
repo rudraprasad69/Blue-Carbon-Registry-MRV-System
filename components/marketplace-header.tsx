@@ -69,7 +69,7 @@ export function MarketplaceHeader({ walletConnected, userAddress, onWalletConnec
   }
 
   return (
-    <header className="border-b border-slate-200/80 bg-[#FAF8F4]/90 backdrop-blur-md sticky top-0 z-40 shadow-[0_1px_8px_rgba(11,25,44,0.03)]">
+    <header className="border-b border-slate-200/80 bg-[#FAF8F4]/90 backdrop-blur-md md:sticky md:top-0 z-20 shadow-[0_1px_8px_rgba(11,25,44,0.03)]">
       <div className="px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4">
         {/* Predictive Search Area */}
         <div className="w-full sm:w-auto sm:flex-1 sm:max-w-lg min-w-0 relative order-2 sm:order-1" ref={searchRef}>

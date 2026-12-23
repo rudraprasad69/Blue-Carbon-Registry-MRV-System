@@ -127,12 +127,12 @@ export function Sidebar({
     <>
       {isMobile && mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 md:hidden"
+          className="fixed inset-0 bg-black/45 backdrop-blur-xs z-[45] md:hidden"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
       )}
-      <aside className="fixed left-0 top-0 h-screen w-64 max-w-[85vw] border-r border-slate-200/80 bg-[#FBF9F5]/95 backdrop-blur-md shadow-[1px_0_12px_rgba(11,25,44,0.03)] flex flex-col z-40">
+      <aside className="fixed left-0 top-0 h-[100dvh] w-64 max-w-[85vw] border-r border-slate-200/80 bg-[#FBF9F5]/98 backdrop-blur-md shadow-[4px_0_24px_rgba(11,25,44,0.12)] flex flex-col z-50">
         {/* Header with Logo */}
         <div className="px-4 py-3.5 border-b border-slate-200/70 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
@@ -159,7 +159,7 @@ export function Sidebar({
           <AccountTypeSelector userRole={userRole} setUserRole={handleRoleSelect} />
         </div>
 
-        <nav className="flex-1 p-3 pb-14 space-y-1 overflow-y-auto">
+        <nav className="flex-1 min-h-0 p-3 pb-20 space-y-1 overflow-y-auto">
           {menuItems.map((item) => {
             const Icon = item.icon
             const isActive = activeTab === item.id
